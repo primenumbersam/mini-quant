@@ -1,4 +1,4 @@
-## 계량적 투자용 미니 도구: 100% Client-Side Computing
+# 계량적 투자용 미니 도구: 100% Client-Side Computing
 
 ### Tech Stack
 
