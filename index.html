@@ -117,28 +117,6 @@
         </div>
       </div>
 
-      <!-- Quick Metrics Counter -->
-      <div class="flex items-center gap-2 sm:gap-3 text-xs font-mono">
-        <div class="px-3 py-1.5 rounded-md bg-brand-card border border-brand-border flex items-center gap-2">
-          <span class="text-slate-500 dark:text-slate-400">Total:</span>
-          <span id="counter-total" class="font-bold text-slate-900 dark:text-white font-num">0</span>
-        </div>
-        <div
-          class="px-3 py-1.5 rounded-md bg-sky-500/10 border border-sky-500/20 text-sky-600 dark:text-sky-400 flex items-center gap-2">
-          <span>Tools:</span>
-          <span id="counter-tools" class="font-bold font-num">0</span>
-        </div>
-        <div
-          class="px-3 py-1.5 rounded-md bg-emerald-500/10 border border-emerald-500/20 text-emerald-600 dark:text-emerald-400 flex items-center gap-2">
-          <span>Strategy:</span>
-          <span id="counter-strategy" class="font-bold font-num">0</span>
-        </div>
-        <div
-          class="px-3 py-1.5 rounded-md bg-violet-500/10 border border-violet-500/20 text-violet-600 dark:text-violet-400 flex items-center gap-2">
-          <span>Correlation:</span>
-          <span id="counter-correlation" class="font-bold font-num">0</span>
-        </div>
-      </div>
     </div>
   </header>
 
@@ -149,20 +127,24 @@
         class="flex flex-wrap gap-1.5 sm:gap-2 p-1 bg-brand-card rounded-lg border border-brand-border w-full md:w-auto"
         id="filter-tabs">
         <button data-filter="all"
-          class="filter-btn px-3 sm:px-4 py-2 rounded-md text-xs font-medium transition-all text-center justify-center flex items-center bg-sky-300 text-slate-950 font-bold shadow-sm">
-          All
+          class="filter-btn px-3 sm:px-4 py-2 rounded-md text-xs font-medium transition-all text-center justify-center flex items-center gap-1.5 bg-sky-300 text-slate-950 font-bold shadow-sm">
+          <span>All</span>
+          <span id="counter-total" class="text-[11px] font-mono opacity-80 font-num">0</span>
         </button>
         <button data-filter="tools"
-          class="filter-btn px-3 sm:px-4 py-2 rounded-md text-xs font-medium transition-all text-center justify-center flex items-center text-slate-500 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white">
-          Tools
+          class="filter-btn px-3 sm:px-4 py-2 rounded-md text-xs font-medium transition-all text-center justify-center flex items-center gap-1.5 text-slate-500 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white">
+          <span>Tools</span>
+          <span id="counter-tools" class="text-[11px] font-mono opacity-75 font-num">0</span>
         </button>
         <button data-filter="strategy"
-          class="filter-btn px-3 sm:px-4 py-2 rounded-md text-xs font-medium transition-all text-center justify-center flex items-center text-slate-500 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white">
-          Strategy
+          class="filter-btn px-3 sm:px-4 py-2 rounded-md text-xs font-medium transition-all text-center justify-center flex items-center gap-1.5 text-slate-500 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white">
+          <span>Strategy</span>
+          <span id="counter-strategy" class="text-[11px] font-mono opacity-75 font-num">0</span>
         </button>
         <button data-filter="correlation"
-          class="filter-btn px-3 sm:px-4 py-2 rounded-md text-xs font-medium transition-all text-center justify-center flex items-center text-slate-500 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white">
-          Correlation
+          class="filter-btn px-3 sm:px-4 py-2 rounded-md text-xs font-medium transition-all text-center justify-center flex items-center gap-1.5 text-slate-500 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white">
+          <span>Correlation</span>
+          <span id="counter-correlation" class="text-[11px] font-mono opacity-75 font-num">0</span>
         </button>
       </div>
 
@@ -466,9 +448,9 @@
     document.querySelectorAll(".filter-btn").forEach(btn => {
       btn.addEventListener("click", () => {
         document.querySelectorAll(".filter-btn").forEach(b => {
-          b.className = "filter-btn px-3 sm:px-4 py-2 rounded-md text-xs font-medium transition-all text-center justify-center flex items-center text-slate-500 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white";
+          b.className = "filter-btn px-3 sm:px-4 py-2 rounded-md text-xs font-medium transition-all text-center justify-center flex items-center gap-1.5 text-slate-500 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white";
         });
-        btn.className = "filter-btn px-3 sm:px-4 py-2 rounded-md text-xs font-medium transition-all text-center justify-center flex items-center bg-sky-300 text-slate-950 font-bold shadow-sm";
+        btn.className = "filter-btn px-3 sm:px-4 py-2 rounded-md text-xs font-medium transition-all text-center justify-center flex items-center gap-1.5 bg-sky-300 text-slate-950 font-bold shadow-sm";
         currentFilter = btn.dataset.filter;
         renderArtifacts();
       });
