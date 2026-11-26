@@ -133,6 +133,11 @@
           <span>Strategy:</span>
           <span id="counter-strategy" class="font-bold font-num">0</span>
         </div>
+        <div
+          class="px-3 py-1.5 rounded-md bg-violet-500/10 border border-violet-500/20 text-violet-600 dark:text-violet-400 flex items-center gap-2">
+          <span>Correlation:</span>
+          <span id="counter-correlation" class="font-bold font-num">0</span>
+        </div>
       </div>
     </div>
   </header>
@@ -154,6 +159,10 @@
         <button data-filter="strategy"
           class="filter-btn px-3 sm:px-4 py-2 rounded-md text-xs font-medium transition-all text-center justify-center flex items-center text-slate-500 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white">
           Strategy
+        </button>
+        <button data-filter="correlation"
+          class="filter-btn px-3 sm:px-4 py-2 rounded-md text-xs font-medium transition-all text-center justify-center flex items-center text-slate-500 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white">
+          Correlation
         </button>
       </div>
 
@@ -191,6 +200,7 @@
     const ARTIFACTS = [
       {
         slug: "calculator-rrr",
+        category: "tools",
         title: "Pre-Trading RRR Calculator",
         desc: "빌드 없이 단일 HTML 파일로 실행되는 매매 전 평단가·목표손익비(Risk/Reward Ratio) 계산기.",
         htmlFile: "calculator-rrr/index.html",
@@ -200,6 +210,7 @@
       },
       {
         slug: "calculator-rrr-scenario",
+        category: "tools",
         title: "Expected RRR Calculator",
         desc: "거시(Macro)·미시(Micro) 이분 확률을 조합해 4-State 기대수익률, 가중 손익비, 최적 켈리 비중을 산출하는 시나리오 시뮬레이터.",
         htmlFile: "calculator-rrr-scenario/index.html",
@@ -209,6 +220,7 @@
       },
       {
         slug: "deribit-option-analyzer",
+        category: "tools",
         title: "Deribit Option Analyzer",
         desc: "Deribit 옵션 체인의 가격 곡률, 콜-풋 내재변동성 스큐 및 스마일 비대칭성을 분석하는 대시보드.",
         htmlFile: "deribit-option-analyzer/index.html",
@@ -218,6 +230,7 @@
       },
       {
         slug: "sec-edgar-7bigtechs",
+        category: "tools",
         title: "FCF Margin Estimator (7 BigTech)",
         desc: "SEC EDGAR 10-K 공시 원본 데이터를 기반으로 SBC, 금융리스, 서버 내용연수 왜곡, 순환금융을 조정한 빅테크 실질 FCF 마진 계산기.",
         htmlFile: "sec-edgar-7bigtechs/index.html",
@@ -227,6 +240,7 @@
       },
       {
         slug: "strategy-global-all-weather",
+        category: "strategy",
         title: "Global All-Weather 3-Class Attribution",
         desc: "글로벌 3자산군 올웨더 포트폴리오 백테스트 및 성과 귀속(Attribution) 리포트 생성 연구 프로젝트.",
         htmlFile: "https://colab.research.google.com/drive/1GQJjOyvut7eKA7b5kAyjZKiGuBrmN3Lm?usp=sharing",
@@ -236,6 +250,7 @@
       },
       {
         slug: "strategy-kr-intraday",
+        category: "strategy",
         title: "KR Intraday Lead-Lag Model",
         desc: "국내 증시 장중 시계열 데이터를 활용한 선행-후행(Lead-Lag) 단기 알파 모델 실험 스크립트.",
         htmlFile: "https://colab.research.google.com/drive/1Go20XxQNaLY5rkx2n6bU9D5kWcE5Fz1_?usp=sharing",
@@ -245,6 +260,7 @@
       },
       {
         slug: "strategy-pinescript",
+        category: "strategy",
         title: "TradingView PineScript Cookbook",
         desc: "TradingView 무료 플랜 지표 개수 제한을 우회하기 위해 여러 보조지표와 전략 로직을 하나로 통합한 Pine Script v6 레시피 모음.",
         htmlFile: "strategy-pinescript/index.html",
@@ -254,23 +270,69 @@
       },
       {
         slug: "tw-widget",
+        category: "tools",
         title: "TradingView Multi-Chart SFA",
         desc: "별도 빌드나 서버 없이 브라우저로 열어 TradingView 위젯을 다중 분할 화면으로 모니터링하는 초경량 단일 파일 웹앱.",
         htmlFile: "tw-widget/index.html",
         mdFile: "tw-widget/README.md",
         screenImg: "tw-widget/screen.jpg",
         tech: ["TW Widget", "Vanilla JS", "HTML5"]
+      },
+      {
+        slug: "samsung-hynix",
+        category: "correlation",
+        title: "KOSPI 시총 대비 삼성전자·하이닉스 비중",
+        desc: "FinanceData/marcap 원격 Parquet 데이터를 불러와 코스피 전체 시가총액 대비 삼성전자(005930·005935)와 SK하이닉스·SK스퀘어(000660·402340)의 일간 시총 비중 추이를 시각화한다.",
+        htmlFile: "https://drive.google.com/file/d/18gPG0Vyf4T85RMeiJbvSrFr-3qI627jx/view?usp=sharing",
+        mdFile: "#",
+        screenImg: "samsung-hynix/screen.jpg",
+        tech: ["Colab", "Marcap", "Plotly"]
+      },
+      {
+        slug: "sector-etf-overlap",
+        category: "correlation",
+        title: "US ETF Overlap Venn Diagram",
+        desc: "SEC EDGAR NPORT-P 공시 XML 데이터를 기반으로 두 미국 ETF(XLK vs SOXX 등)의 편입 비중 및 종목 수 중첩도를 계산하고 벤다이어그램으로 시각화한다.",
+        htmlFile: "https://drive.google.com/file/d/1hoF95tRWQTflMoFcJ9oWbl7Z_Xro42M1/view?usp=sharing",
+        mdFile: "#",
+        screenImg: "sector-etf-overlap/screen.jpg",
+        tech: ["Colab", "SEC NPORT-P", "Venn"]
+      },
+      {
+        slug: "sector-etf-rotation",
+        category: "correlation",
+        title: "US Sector ETF 순환매(Rotation) 분석",
+        desc: "미국 대표 섹터 ETF 5종(XLK, XLF, XLY, XLV, XLC)의 SPY 대비 일간 초과수익률을 기준으로 음의 상관관계(순환매)가 강한 페어와 Rolling 상관계수를 분석한다.",
+        htmlFile: "https://drive.google.com/file/d/14fztfSbDOYLma7epCrJE-wwlHM8njyoT/view?usp=sharing",
+        mdFile: "#",
+        screenImg: "sector-etf-rotation/screen.jpg",
+        tech: ["Colab", "yfinance", "Correlation"]
       }
     ];
+
+    const CATEGORY_META = {
+      tools: {
+        label: "TOOL",
+        badge: "bg-sky-500/20 text-sky-300 border border-sky-400/30"
+      },
+      strategy: {
+        label: "STRATEGY",
+        badge: "bg-emerald-500/20 text-emerald-300 border border-emerald-400/30"
+      },
+      correlation: {
+        label: "CORRELATION",
+        badge: "bg-violet-500/20 text-violet-300 border border-violet-400/30"
+      }
+    };
 
     let currentFilter = "all";
     let searchQuery = "";
 
     function renderCounters() {
-      const strategyCount = ARTIFACTS.filter(a => a.slug.startsWith("strategy-")).length;
       document.getElementById("counter-total").textContent = ARTIFACTS.length;
-      document.getElementById("counter-tools").textContent = ARTIFACTS.length - strategyCount;
-      document.getElementById("counter-strategy").textContent = strategyCount;
+      document.getElementById("counter-tools").textContent = ARTIFACTS.filter(a => a.category === "tools").length;
+      document.getElementById("counter-strategy").textContent = ARTIFACTS.filter(a => a.category === "strategy").length;
+      document.getElementById("counter-correlation").textContent = ARTIFACTS.filter(a => a.category === "correlation").length;
     }
 
     function renderArtifacts() {
@@ -278,11 +340,7 @@
       const emptyState = document.getElementById("empty-state");
 
       const filtered = ARTIFACTS.filter(item => {
-        const isStrategy = item.slug.startsWith("strategy-");
-        const matchFilter =
-          (currentFilter === "all") ||
-          (currentFilter === "tools" && !isStrategy) ||
-          (currentFilter === "strategy" && isStrategy);
+        const matchFilter = (currentFilter === "all") || (item.category === currentFilter);
         const query = searchQuery.toLowerCase().trim();
         const matchSearch = !query ||
           item.title.toLowerCase().includes(query) ||
@@ -301,16 +359,18 @@
 
       emptyState.classList.add("hidden");
       grid.innerHTML = filtered.map(item => {
-        const isLive = item.htmlFile !== "#";
+        const isLive = item.htmlFile && item.htmlFile !== "#";
         const isExternal = item.htmlFile.startsWith("http");
         const linkAttrs = isExternal ? 'target="_blank" rel="noopener noreferrer"' : '';
         const hasMd = item.mdFile !== "#";
-        const isStrategy = item.slug.startsWith("strategy-");
+        const meta = CATEGORY_META[item.category] || CATEGORY_META.tools;
+        const badgeStyle = meta.badge;
+        const badgeText = isExternal ? 'COLAB' : meta.label;
         return `
           <article class="bg-brand-card hover:bg-brand-cardHover border border-brand-border hover:border-brand-borderHover rounded-xl overflow-hidden transition-all duration-200 flex flex-col justify-between group shadow-sm hover:shadow-md">
             <div>
               <!-- Preview Image -->
-              <a href="${item.htmlFile}" ${linkAttrs} class="block relative aspect-video bg-slate-900/50 border-b border-brand-border overflow-hidden ${isLive ? '' : 'cursor-default'}">
+              <a href="${item.htmlFile || '#'}" ${linkAttrs} class="block relative aspect-video bg-slate-900/50 border-b border-brand-border overflow-hidden ${isLive ? '' : 'cursor-default'}">
                 <img
                   src="${item.screenImg}"
                   alt="${item.slug} preview"
@@ -318,8 +378,8 @@
                   class="w-full h-full object-cover group-hover:scale-[1.02] transition-transform duration-300"
                   onerror="this.style.display='none'"
                 />
-                <span class="absolute top-2.5 right-2.5 text-[10px] font-mono px-2 py-0.5 rounded backdrop-blur-md ${isStrategy ? 'bg-emerald-500/20 text-emerald-300 border border-emerald-400/30' : 'bg-sky-500/20 text-sky-300 border border-sky-400/30'}">
-                  ${isExternal ? 'COLAB' : (isStrategy ? 'STRATEGY' : 'TOOL')}
+                <span class="absolute top-2.5 right-2.5 text-[10px] font-mono px-2 py-0.5 rounded backdrop-blur-md ${badgeStyle}">
+                  ${badgeText}
                 </span>
               </a>
 
