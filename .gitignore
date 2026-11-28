@@ -9,5 +9,6 @@ Thumbs.db
 .vscode/
 .idea/
 *.swp
+naver-stock-gh/
 
 strategy-net_event_following.md
