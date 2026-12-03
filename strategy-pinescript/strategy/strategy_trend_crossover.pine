@@ -1,0 +1,99 @@
+//@version=6
+strategy(
+    "Trend Following - MA Crossover (trend_crossover)",
+    shorttitle="Trend Crossover",
+    overlay=true,
+    initial_capital=10000000,
+    default_qty_type=strategy.percent_of_equity,
+    default_qty_value=100,
+    commission_type=strategy.commission.percent,
+    commission_value=0.015
+)
+
+// ============================================================================
+// 1. Time Interval Settings
+// ============================================================================
+string grpInterval = "Time Interval"
+string timeIntervalInput = input.string(
+    "1D",
+    "Time Interval",
+    options=["1h", "4h", "1D", "1W", "2W", "1M"],
+    group=grpInterval,
+    tooltip="적용할 봉 주기 (1h=1시간, 4h=4시간, 1D=일봉, 1W=주봉, 2W=2주봉, 1M=월봉)"
+)
+
+f_resolveTimeframe(string intervalStr) =>
+    switch intervalStr
+        "1h" => "60"
+        "4h" => "240"
+        "1D" => "1D"
+        "1W" => "1W"
+        "2W" => "2W"
+        "1M" => "1M"
+        => timeframe.period
+
+string targetTf = f_resolveTimeframe(timeIntervalInput)
+
+// ============================================================================
+// 2. Strategy Parameters (trend_crossover)
+// ============================================================================
+string grpParams = "Parameters (trend_crossover)"
+int   shortMaPeriod = input.int(5,      "Short MA Period",      minval=1, group=grpParams, tooltip="단기 이동평균선 기간(봉 수)")
+int   longMaPeriod  = input.int(20,     "Long MA Period",       minval=1, group=grpParams, tooltip="장기 이동평균선 기간(봉 수)")
+float buyStrength   = input.float(0.70, "Buy Strength (Fixed)", minval=0.0, maxval=1.0, step=0.05, group=grpParams, tooltip="골든크로스 발생 시 고정 매수 신호 강도")
+float sellStrength  = input.float(0.70, "Sell Strength (Fixed)",minval=0.0, maxval=1.0, step=0.05, group=grpParams, tooltip="데드크로스 발생 시 고정 매도 신호 강도")
+
+string grpExec = "Execution"
+bool useStrengthSizing = input.bool(false, "Scale Position by Signal Strength", group=grpExec, tooltip="체크 시 신호 강도에 비례해 투자 비중을 조절합니다.")
+bool allowShort        = input.bool(false, "Allow Short Entry on Sell Signal",  group=grpExec, tooltip="체크 해제 시 현물(Long-only) 기준으로 매도 신호에 청산만 수행합니다.")
+
+// ============================================================================
+// 3. Indicator & Signal Calculation (Non-repainting HTF support)
+// ============================================================================
+[tfShortMa, tfLongMa] = request.security(
+    syminfo.tickerid,
+    targetTf,
+    [ta.sma(close, shortMaPeriod), ta.sma(close, longMaPeriod)],
+    gaps=barmerge.gaps_off,
+    lookahead=barmerge.lookahead_off
+)
+
+bool buyCondition  = ta.crossover(tfShortMa, tfLongMa)
+bool sellCondition = ta.crossunder(tfShortMa, tfLongMa)
+
+float activeBuyStrength  = buyCondition  ? buyStrength  : 0.0
+float activeSellStrength = sellCondition ? sellStrength : 0.0
+
+// ============================================================================
+// 4. Order Execution
+// ============================================================================
+if buyCondition
+    string buyComment = "BUY Golden Cross (str=" + str.tostring(buyStrength, "#.##") + ")"
+    if useStrengthSizing
+        float qtyValue = strategy.equity * buyStrength / close
+        strategy.entry("Long", strategy.long, qty=qtyValue, comment=buyComment)
+    else
+        strategy.entry("Long", strategy.long, comment=buyComment)
+
+if sellCondition
+    string sellComment = "SELL Dead Cross (str=" + str.tostring(sellStrength, "#.##") + ")"
+    if allowShort
+        if useStrengthSizing
+            float qtyValue = strategy.equity * sellStrength / close
+            strategy.entry("Short", strategy.short, qty=qtyValue, comment=sellComment)
+        else
+            strategy.entry("Short", strategy.short, comment=sellComment)
+    else if strategy.position_size > 0
+        strategy.close("Long", comment=sellComment)
+
+// ============================================================================
+// 5. Visuals & Data Window
+// ============================================================================
+plot(tfShortMa, "Short MA", color=color.new(color.teal, 0),   linewidth=2)
+plot(tfLongMa,  "Long MA",  color=color.new(color.orange, 0), linewidth=2)
+
+plotshape(buyCondition,  title="Buy Signal",  style=shape.triangleup,   location=location.belowbar, color=color.green, size=size.small, text="BUY")
+plotshape(sellCondition, title="Sell Signal", style=shape.triangledown, location=location.abovebar, color=color.red,   size=size.small, text="SELL")
+
+plot(activeBuyStrength,  "Buy Strength",  display=display.data_window)
+plot(activeSellStrength, "Sell Strength", display=display.data_window)

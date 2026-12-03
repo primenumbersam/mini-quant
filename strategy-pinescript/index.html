@@ -136,6 +136,10 @@
       background: var(--yellow);
     }
 
+    .badge-neutral {
+      background: #ece9e1;
+    }
+
     h1 {
       font-size: clamp(26px, 4vw, 38px);
       font-weight: 700;
@@ -341,8 +345,176 @@
       gap: 14px;
     }
 
+    .modal-body {
+      overflow-y: auto;
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+      padding-right: 4px;
+    }
+
     .modal-panel pre {
-      max-height: 65vh;
+      max-height: 48vh;
+    }
+
+    /* Filter Bar */
+    .filter-bar {
+      grid-column: span 12;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      background: var(--card-white);
+      border: var(--border);
+      box-shadow: var(--shadow-sm);
+      border-radius: 12px;
+      padding: 12px 16px;
+    }
+
+    .filter-chips {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+    }
+
+    .filter-chip {
+      font-family: inherit;
+      font-size: 13px;
+      font-weight: 700;
+      padding: 6px 12px;
+      border: 2px solid var(--ink);
+      border-radius: 999px;
+      background: var(--bg);
+      color: var(--ink);
+      cursor: pointer;
+      transition: transform 0.1s ease, background 0.1s ease, box-shadow 0.1s ease;
+    }
+
+    .filter-chip:hover {
+      transform: translate(-1px, -1px);
+      box-shadow: 2px 2px 0px var(--ink);
+    }
+
+    .filter-chip.active {
+      background: var(--ink);
+      color: var(--yellow);
+      box-shadow: 2px 2px 0px var(--ink);
+    }
+
+    .cards-grid-contents {
+      display: contents;
+    }
+
+    /* Signal Summary inside Card & Modal */
+    .signal-summary {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 8px;
+      margin-bottom: 12px;
+    }
+
+    @media (max-width: 640px) {
+      .signal-summary {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    .signal-item {
+      border: 2px solid var(--ink);
+      border-radius: 8px;
+      padding: 8px 10px;
+      font-size: 12px;
+      line-height: 1.45;
+    }
+
+    .signal-buy {
+      background: #e9fff4;
+    }
+
+    .signal-sell {
+      background: #fff0ed;
+    }
+
+    .signal-label {
+      display: inline-block;
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 10.5px;
+      font-weight: 700;
+      text-transform: uppercase;
+      margin-bottom: 3px;
+      padding: 1px 6px;
+      border-radius: 4px;
+      border: 1.5px solid var(--ink);
+      background: var(--card-white);
+    }
+
+    .signal-cond {
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 11px;
+      font-weight: 600;
+      color: var(--ink);
+      word-break: break-word;
+      margin-bottom: 2px;
+    }
+
+    .signal-desc {
+      color: #333333;
+      font-size: 11.5px;
+    }
+
+    /* Modal Parameter Table */
+    .modal-section-title {
+      font-size: 13px;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.03em;
+      margin-bottom: 6px;
+      font-family: 'JetBrains Mono', monospace;
+    }
+
+    .param-table-wrap {
+      border: 2px solid var(--ink);
+      border-radius: 10px;
+      overflow-x: auto;
+      background: var(--card-white);
+    }
+
+    .param-table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 12.5px;
+      text-align: left;
+    }
+
+    .param-table th,
+    .param-table td {
+      padding: 8px 10px;
+      border-bottom: 1.5px solid #e5e5e5;
+      vertical-align: top;
+    }
+
+    .param-table th {
+      background: var(--bg);
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 11.5px;
+      font-weight: 700;
+      border-bottom: 2px solid var(--ink);
+      white-space: nowrap;
+    }
+
+    .param-table tr:last-child td {
+      border-bottom: none;
+    }
+
+    .mono-inline {
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 11.5px;
+      font-weight: 600;
+    }
+
+    .btn-link {
+      text-decoration: none;
     }
 
     /* Toast */
@@ -410,7 +582,22 @@
         </ul>
       </aside>
 
+      <!-- Category Filter Bar -->
+      <nav class="filter-bar" aria-label="전략 카테고리 필터">
+        <div class="filter-chips" id="filter-chips">
+          <button type="button" class="filter-chip active" data-filter="all">전체 (9)</button>
+          <button type="button" class="filter-chip" data-filter="mean_reversion">평균회귀 (2)</button>
+          <button type="button" class="filter-chip" data-filter="trend_following">추세추종 (2)</button>
+          <button type="button" class="filter-chip" data-filter="momentum">모멘텀 (2)</button>
+          <button type="button" class="filter-chip" data-filter="legacy">기존 예시 (3)</button>
+        </div>
+        <a href="./strategy/strategy-technical.html" class="btn btn-secondary btn-link" target="_blank" rel="noopener">
+          파라미터 비교표 ↗
+        </a>
+      </nav>
+
       <!-- Script Cards injected by JS -->
+      <div class="cards-grid-contents" id="cards-container"></div>
     </div>
   </div>
 
@@ -419,6 +606,7 @@
     <div class="modal-panel">
       <div class="script-header" style="margin-bottom: 0;">
         <div>
+          <div class="badge-row" id="modal-badges" style="margin-bottom: 6px;"></div>
           <h2 id="modal-title">Script</h2>
           <p id="modal-subtitle" class="script-desc" style="margin-bottom: 0;"></p>
         </div>
@@ -427,16 +615,37 @@
           <button type="button" class="btn btn-secondary" id="modal-close-btn">닫기</button>
         </div>
       </div>
-      <div class="code-box">
-        <div class="code-topbar">
-          <div class="dots">
-            <span class="dot" style="background:#ff5f56"></span>
-            <span class="dot" style="background:#ffbd2e"></span>
-            <span class="dot" style="background:#27c93f"></span>
+      <div class="modal-body">
+        <div id="modal-strategy-details" style="display: none; flex-direction: column; gap: 12px;">
+          <div class="signal-summary" id="modal-signals" style="margin-bottom: 0;"></div>
+          <div>
+            <div class="modal-section-title">Parameters</div>
+            <div class="param-table-wrap">
+              <table class="param-table">
+                <thead>
+                  <tr>
+                    <th>파라미터</th>
+                    <th>기본값</th>
+                    <th>단위</th>
+                    <th>설명</th>
+                  </tr>
+                </thead>
+                <tbody id="modal-params-body"></tbody>
+              </table>
+            </div>
           </div>
-          <span>pine-script-v6.pine</span>
         </div>
-        <pre><code id="modal-code"></code></pre>
+        <div class="code-box">
+          <div class="code-topbar">
+            <div class="dots">
+              <span class="dot" style="background:#ff5f56"></span>
+              <span class="dot" style="background:#ffbd2e"></span>
+              <span class="dot" style="background:#27c93f"></span>
+            </div>
+            <span id="modal-filename">pine-script-v6.pine</span>
+          </div>
+          <pre><code id="modal-code"></code></pre>
+        </div>
       </div>
     </div>
   </div>
@@ -445,7 +654,7 @@
   <div class="toast" id="toast">클립보드에 복사되었습니다.</div>
 
   <script>
-    const SCRIPTS = [
+    const LEGACY_SCRIPTS = [
       {
         id: "candle-amplitude",
         title: "Candle Amplitude",
@@ -797,17 +1006,654 @@ plotshape(pyramidSignal, title = "Pyramid Add", location = location.belowbar,
       }
     ];
 
-    const root = document.getElementById('bento-root');
+    const STRATEGY_META = {
+      rev_pullback: {
+        title: "Mean Reversion - Pullback",
+        file: "strategy_mean_reversion.pine",
+        categoryLabel: "평균회귀",
+        badgeClass: "badge-mint"
+      },
+      rev_disparity: {
+        title: "Mean Reversion - Disparity",
+        file: "strategy_mean_reversion_disparity.pine",
+        categoryLabel: "평균회귀",
+        badgeClass: "badge-mint"
+      },
+      trend_crossover: {
+        title: "Trend Following - MA Crossover",
+        file: "strategy_trend_crossover.pine",
+        categoryLabel: "추세추종",
+        badgeClass: "badge-sky"
+      },
+      trend_level: {
+        title: "Trend Following - Level & Direction",
+        file: "strategy_trend_level.pine",
+        categoryLabel: "추세추종",
+        badgeClass: "badge-sky"
+      },
+      trend_momentum_short: {
+        title: "Momentum - Short Consecutive Bars",
+        file: "strategy_trend_momentum_short.pine",
+        categoryLabel: "모멘텀",
+        badgeClass: "badge-yellow"
+      },
+      trend_momentum_mid: {
+        title: "Momentum - Mid Lookback Return",
+        file: "strategy_trend_momentum_mid.pine",
+        categoryLabel: "모멘텀",
+        badgeClass: "badge-yellow"
+      }
+    };
+
+    const FALLBACK_CONFIG = {
+      defaults: {
+        enabled: { value: true },
+        time_interval: { value: "1D" }
+      },
+      categories: {
+        mean_reversion: {
+          time_interval: null,
+          strategies: {
+            rev_pullback: {
+              enabled: null,
+              time_interval: null,
+              description: "단기 이동평균선 대비 과도한 가격 이탈(이격) 시 평균 회귀를 노리는 역추세(Pullback) 전략.",
+              parameters: {
+                ma_period: { value: 5, default: 5, unit: "bars", description: "기준 이동평균선 기간 N (적용된 time_interval의 봉 수)." },
+                buy_deviation_pct: { value: -3.0, default: -3.0, unit: "percent", description: "매수 진입 기준 이동평균 대비 이탈률(%)." },
+                sell_deviation_pct: { value: 3.0, default: 3.0, unit: "percent", description: "매도 진입 기준 이동평균 대비 이탈률(%)." },
+                base_strength: { value: 0.5, default: 0.5, unit: "score", description: "매수/매도 신호 강도 계산의 기본(최소) 점수." },
+                strength_divisor: { value: 10.0, default: 10.0, unit: "percent", description: "이탈률(%)을 신호 강도로 환산할 때 나누는 값." },
+                max_strength: { value: 1.0, default: 1.0, unit: "score", description: "매수/매도 신호 강도의 최대 상한값." }
+              },
+              buy: {
+                condition: "deviation_pct <= buy_deviation_pct",
+                description: "종가가 N봉 이동평균 대비 buy_deviation_pct(-M%) 이하로 하락 이탈할 때 매수.",
+                strength_formula: "min(max_strength, base_strength + abs(deviation_pct) / strength_divisor)",
+                strength_description: "하락 이탈 폭이 클수록 신호 강도가 증가하며 최대 max_strength(1.0)까지 상승."
+              },
+              sell: {
+                condition: "deviation_pct >= sell_deviation_pct",
+                description: "종가가 N봉 이동평균 대비 sell_deviation_pct(+M%) 이상으로 상승 이탈할 때 매도.",
+                strength_formula: "min(max_strength, base_strength + deviation_pct / strength_divisor)",
+                strength_description: "상승 이탈 폭이 클수록 신호 강도가 증가하며 최대 max_strength(1.0)까지 상승."
+              }
+            },
+            rev_disparity: {
+              enabled: null,
+              time_interval: null,
+              description: "이동평균선 기준 이격도(Disparity = 종가 / 이동평균 * 100)의 과매도/과매수 구간을 활용하는 역추세 전략.",
+              parameters: {
+                ma_period: { value: 20, default: 20, unit: "bars", description: "이격도 계산에 사용할 이동평균 기간(봉 수)." },
+                buy_threshold: { value: 90.0, default: 90.0, unit: "disparity", description: "과매도 매수 기준 이격도. 미만일 때 매수 신호." },
+                sell_threshold: { value: 110.0, default: 110.0, unit: "disparity", description: "과매수 매도 기준 이격도. 초과일 때 매도 신호." },
+                base_strength: { value: 0.5, default: 0.5, unit: "score", description: "매수/매도 신호 강도 계산의 기본 점수." },
+                strength_divisor: { value: 20.0, default: 20.0, unit: "disparity", description: "기준 이격도와의 차이를 신호 강도로 환산할 때 나누는 값." },
+                max_strength: { value: 1.0, default: 1.0, unit: "score", description: "매수/매도 신호 강도의 최대 상한값." }
+              },
+              buy: {
+                condition: "disparity < buy_threshold",
+                description: "이격도가 buy_threshold(90) 미만인 과매도 상태에서 매수.",
+                strength_formula: "min(max_strength, (buy_threshold - disparity) / strength_divisor + base_strength)",
+                strength_description: "과매도가 심화될수록(이격도가 낮아질수록) 신호 강도가 증가."
+              },
+              sell: {
+                condition: "disparity > sell_threshold",
+                description: "이격도가 sell_threshold(110) 초과인 과매수 상태에서 매도.",
+                strength_formula: "min(max_strength, (disparity - sell_threshold) / strength_divisor + base_strength)",
+                strength_description: "과매수가 심화될수록(이격도가 높아질수록) 신호 강도가 증가."
+              }
+            }
+          }
+        },
+        trend_following: {
+          time_interval: null,
+          strategies: {
+            trend_crossover: {
+              enabled: null,
+              time_interval: null,
+              description: "단기 이동평균선과 장기 이동평균선의 교차(골든크로스/데드크로스)를 추종하는 추세 전략.",
+              parameters: {
+                short_ma_period: { value: 5, default: 5, unit: "bars", description: "단기 이동평균선 기간(봉 수)." },
+                long_ma_period: { value: 20, default: 20, unit: "bars", description: "장기 이동평균선 기간(봉 수)." },
+                buy_strength: { value: 0.7, default: 0.7, unit: "score", description: "골든크로스 발생 시 고정 매수 신호 강도." },
+                sell_strength: { value: 0.7, default: 0.7, unit: "score", description: "데드크로스 발생 시 고정 매도 신호 강도." }
+              },
+              buy: {
+                condition: "cross_above(MA(short_ma_period), MA(long_ma_period))",
+                description: "단기 이동평균선(MA 5)이 장기 이동평균선(MA 20)을 상향 돌파(골든크로스)할 때 매수.",
+                strength_formula: "buy_strength",
+                strength_description: "고정 강도 0.70 적용."
+              },
+              sell: {
+                condition: "cross_below(MA(short_ma_period), MA(long_ma_period))",
+                description: "단기 이동평균선(MA 5)이 장기 이동평균선(MA 20)을 하향 돌파(데드크로스)할 때 매도.",
+                strength_formula: "sell_strength",
+                strength_description: "고정 강도 0.70 적용."
+              }
+            },
+            trend_level: {
+              enabled: null,
+              time_interval: null,
+              description: "중기 이동평균선 위/아래의 추세 위치와 직전 봉 대비 등락 방향을 결합해 진입하는 추세 전략.",
+              parameters: {
+                ma_period: { value: 60, default: 60, unit: "bars", description: "추세 기준 이동평균선 기간(봉 수)." },
+                buy_strength: { value: 0.65, default: 0.65, unit: "score", description: "매수 조건 충족 시 고정 매수 신호 강도." },
+                sell_strength: { value: 0.65, default: 0.65, unit: "score", description: "매도 조건 충족 시 고정 매도 신호 강도." }
+              },
+              buy: {
+                condition: "close > MA(ma_period) and close > prev_close",
+                description: "현재 종가가 MA(60) 위에 있고 직전 봉 종가 대비 상승했을 때 매수(1D 기준 전일 대비 상승).",
+                strength_formula: "buy_strength",
+                strength_description: "고정 강도 0.65 적용."
+              },
+              sell: {
+                condition: "close < MA(ma_period) and close < prev_close",
+                description: "현재 종가가 MA(60) 아래에 있고 직전 봉 종가 대비 하락했을 때 매도(1D 기준 전일 대비 하락).",
+                strength_formula: "sell_strength",
+                strength_description: "고정 강도 0.65 적용."
+              }
+            }
+          }
+        },
+        momentum: {
+          time_interval: null,
+          strategies: {
+            trend_momentum_short: {
+              enabled: null,
+              time_interval: null,
+              description: "연속 상승 또는 연속 하락 봉 수에 기반해 단기 모멘텀을 추종하는 전략.",
+              parameters: {
+                consecutive_bars: { value: 5, default: 5, unit: "bars", description: "신호 발생을 위한 최소 연속 상승/하락 봉 수 N (1D 기준 기본값 5일)." },
+                base_strength: { value: 0.5, default: 0.5, unit: "score", description: "연속 상승/하락 신호 강도 계산의 기본 점수." },
+                step_strength: { value: 0.08, default: 0.08, unit: "score", description: "연속 봉 수 1개당 가산되는 신호 강도." },
+                max_strength: { value: 0.9, default: 0.9, unit: "score", description: "매수/매도 신호 강도의 최대 상한값." }
+              },
+              buy: {
+                condition: "up_bars >= consecutive_bars",
+                description: "N봉 연속 상승 시 매수(1D 기준 N일 연속 상승).",
+                strength_formula: "min(max_strength, base_strength + up_bars * step_strength)",
+                strength_description: "연속 상승 봉 수가 길수록 신호 강도가 증가하며 상한은 max_strength(0.9)."
+              },
+              sell: {
+                condition: "down_bars >= consecutive_bars",
+                description: "N봉 연속 하락 시 매도(1D 기준 N일 연속 하락).",
+                strength_formula: "min(max_strength, base_strength + down_bars * step_strength)",
+                strength_description: "연속 하락 봉 수가 길수록 신호 강도가 증가하며 상한은 max_strength(0.9)."
+              }
+            },
+            trend_momentum_mid: {
+              enabled: null,
+              time_interval: null,
+              description: "일정 기간(기본 60봉) 누적 수익률 임계치를 기준으로 중기 모멘텀을 추종하는 전략.",
+              parameters: {
+                lookback_bars: { value: 60, default: 60, unit: "bars", description: "누적 수익률을 계산할 과거 기간(봉 수). 1D 기준 기본값 60일." },
+                buy_return_pct: { value: 30.0, default: 30.0, unit: "percent", description: "매수 기준 누적 수익률(%). 기본값 +30% 이상일 때 매수." },
+                sell_return_pct: { value: -20.0, default: -20.0, unit: "percent", description: "매도 기준 누적 수익률(%). 기본값 -20% 이하일 때 매도." },
+                buy_base_strength: { value: 0.5, default: 0.5, unit: "score", description: "매수 신호 강도 계산의 기본 점수." },
+                buy_max_strength: { value: 1.0, default: 1.0, unit: "score", description: "매수 신호 강도의 최대 상한값." },
+                sell_strength: { value: 0.8, default: 0.8, unit: "score", description: "매도 조건 충족 시 고정 매도 신호 강도." }
+              },
+              buy: {
+                condition: "return_pct(lookback_bars) >= buy_return_pct",
+                description: "lookback_bars(60봉) 수익률이 buy_return_pct(+30%) 이상일 때 매수.",
+                strength_formula: "min(buy_max_strength, buy_base_strength + returns)",
+                strength_description: "수익률(소수 비율)이 높을수록 강도가 증가하며 상한은 1.0."
+              },
+              sell: {
+                condition: "return_pct(lookback_bars) <= sell_return_pct",
+                description: "lookback_bars(60봉) 수익률이 sell_return_pct(-20%) 이하일 때 매도.",
+                strength_formula: "sell_strength",
+                strength_description: "고정 강도 0.80 적용."
+              }
+            }
+          }
+        }
+      }
+    };
+
+    const FALLBACK_PINES = {
+      "strategy_mean_reversion.pine": `//@version=6
+strategy(
+    "Mean Reversion - Pullback (rev_pullback)",
+    shorttitle="MR Pullback",
+    overlay=true,
+    initial_capital=10000000,
+    default_qty_type=strategy.percent_of_equity,
+    default_qty_value=100,
+    commission_type=strategy.commission.percent,
+    commission_value=0.015
+)
+
+string grpInterval = "Time Interval"
+string timeIntervalInput = input.string("1D", "Time Interval", options=["1h", "4h", "1D", "1W", "2W", "1M"], group=grpInterval)
+
+f_resolveTimeframe(string intervalStr) =>
+    switch intervalStr
+        "1h" => "60"
+        "4h" => "240"
+        "1D" => "1D"
+        "1W" => "1W"
+        "2W" => "2W"
+        "1M" => "1M"
+        => timeframe.period
+
+string targetTf = f_resolveTimeframe(timeIntervalInput)
+
+string grpParams = "Parameters (rev_pullback)"
+int   maPeriod        = input.int(5,     "MA Period (N)",          minval=1,   group=grpParams)
+float buyDevPct       = input.float(-3.0, "Buy Deviation (%)",      maxval=0.0, step=0.5, group=grpParams)
+float sellDevPct      = input.float(3.0,  "Sell Deviation (%)",     minval=0.0, step=0.5, group=grpParams)
+float baseStrength    = input.float(0.5,  "Base Strength",          minval=0.0, maxval=1.0, step=0.05, group=grpParams)
+float strengthDivisor = input.float(10.0, "Strength Divisor (%)",   minval=0.1, step=1.0, group=grpParams)
+float maxStrength     = input.float(1.0,  "Max Strength",           minval=0.0, maxval=1.0, step=0.05, group=grpParams)
+
+string grpExec = "Execution"
+bool useStrengthSizing = input.bool(false, "Scale Position by Signal Strength", group=grpExec)
+bool allowShort        = input.bool(false, "Allow Short Entry on Sell Signal",  group=grpExec)
+
+[tfClose, tfMa] = request.security(syminfo.tickerid, targetTf, [close, ta.sma(close, maPeriod)], gaps=barmerge.gaps_off, lookahead=barmerge.lookahead_off)
+
+float deviationPct = not na(tfMa) and tfMa != 0.0 ? (tfClose - tfMa) / tfMa * 100.0 : na
+bool  buyCondition  = not na(deviationPct) and deviationPct <= buyDevPct
+float buyStrength   = buyCondition ? math.min(maxStrength, baseStrength + math.abs(deviationPct) / strengthDivisor) : 0.0
+bool  sellCondition = not na(deviationPct) and deviationPct >= sellDevPct
+float sellStrength  = sellCondition ? math.min(maxStrength, baseStrength + deviationPct / strengthDivisor) : 0.0
+
+if buyCondition
+    string buyComment = "BUY (" + str.tostring(deviationPct, "#.##") + "%, str=" + str.tostring(buyStrength, "#.##") + ")"
+    if useStrengthSizing
+        strategy.entry("Long", strategy.long, qty=strategy.equity * buyStrength / close, comment=buyComment)
+    else
+        strategy.entry("Long", strategy.long, comment=buyComment)
+
+if sellCondition
+    string sellComment = "SELL (+" + str.tostring(deviationPct, "#.##") + "%, str=" + str.tostring(sellStrength, "#.##") + ")"
+    if allowShort
+        if useStrengthSizing
+            strategy.entry("Short", strategy.short, qty=strategy.equity * sellStrength / close, comment=sellComment)
+        else
+            strategy.entry("Short", strategy.short, comment=sellComment)
+    else if strategy.position_size > 0
+        strategy.close("Long", comment=sellComment)
+
+plot(tfMa, "MA", color=color.new(color.blue, 0), linewidth=2)
+plot(not na(tfMa) ? tfMa * (1.0 + buyDevPct / 100.0) : na, "Buy Band", color=color.new(color.green, 40), style=plot.style_linebr)
+plot(not na(tfMa) ? tfMa * (1.0 + sellDevPct / 100.0) : na, "Sell Band", color=color.new(color.red, 40), style=plot.style_linebr)
+plotshape(buyCondition, title="Buy Signal", style=shape.triangleup, location=location.belowbar, color=color.green, size=size.small, text="BUY")
+plotshape(sellCondition, title="Sell Signal", style=shape.triangledown, location=location.abovebar, color=color.red, size=size.small, text="SELL")`,
+
+      "strategy_mean_reversion_disparity.pine": `//@version=6
+strategy(
+    "Mean Reversion - Disparity (rev_disparity)",
+    shorttitle="MR Disparity",
+    overlay=true,
+    initial_capital=10000000,
+    default_qty_type=strategy.percent_of_equity,
+    default_qty_value=100,
+    commission_type=strategy.commission.percent,
+    commission_value=0.015
+)
+
+string grpInterval = "Time Interval"
+string timeIntervalInput = input.string("1D", "Time Interval", options=["1h", "4h", "1D", "1W", "2W", "1M"], group=grpInterval)
+
+f_resolveTimeframe(string intervalStr) =>
+    switch intervalStr
+        "1h" => "60"
+        "4h" => "240"
+        "1D" => "1D"
+        "1W" => "1W"
+        "2W" => "2W"
+        "1M" => "1M"
+        => timeframe.period
+
+string targetTf = f_resolveTimeframe(timeIntervalInput)
+
+string grpParams = "Parameters (rev_disparity)"
+int   maPeriod        = input.int(20,     "MA Period",         minval=1, group=grpParams)
+float buyThreshold    = input.float(90.0, "Buy Disparity (<)", minval=1.0, step=1.0, group=grpParams)
+float sellThreshold   = input.float(110.0,"Sell Disparity (>)",minval=1.0, step=1.0, group=grpParams)
+float baseStrength    = input.float(0.5,  "Base Strength",     minval=0.0, maxval=1.0, step=0.05, group=grpParams)
+float strengthDivisor = input.float(20.0, "Strength Divisor",  minval=0.1, step=1.0, group=grpParams)
+float maxStrength     = input.float(1.0,  "Max Strength",      minval=0.0, maxval=1.0, step=0.05, group=grpParams)
+
+string grpExec = "Execution"
+bool useStrengthSizing = input.bool(false, "Scale Position by Signal Strength", group=grpExec)
+bool allowShort        = input.bool(false, "Allow Short Entry on Sell Signal",  group=grpExec)
+
+[tfClose, tfMa] = request.security(syminfo.tickerid, targetTf, [close, ta.sma(close, maPeriod)], gaps=barmerge.gaps_off, lookahead=barmerge.lookahead_off)
+
+float disparity = not na(tfMa) and tfMa != 0.0 ? (tfClose / tfMa) * 100.0 : na
+bool  buyCondition  = not na(disparity) and disparity < buyThreshold
+float buyStrength   = buyCondition ? math.min(maxStrength, (buyThreshold - disparity) / strengthDivisor + baseStrength) : 0.0
+bool  sellCondition = not na(disparity) and disparity > sellThreshold
+float sellStrength  = sellCondition ? math.min(maxStrength, (disparity - sellThreshold) / strengthDivisor + baseStrength) : 0.0
+
+if buyCondition
+    string buyComment = "BUY (disp=" + str.tostring(disparity, "#.##") + ", str=" + str.tostring(buyStrength, "#.##") + ")"
+    if useStrengthSizing
+        strategy.entry("Long", strategy.long, qty=strategy.equity * buyStrength / close, comment=buyComment)
+    else
+        strategy.entry("Long", strategy.long, comment=buyComment)
+
+if sellCondition
+    string sellComment = "SELL (disp=" + str.tostring(disparity, "#.##") + ", str=" + str.tostring(sellStrength, "#.##") + ")"
+    if allowShort
+        if useStrengthSizing
+            strategy.entry("Short", strategy.short, qty=strategy.equity * sellStrength / close, comment=sellComment)
+        else
+            strategy.entry("Short", strategy.short, comment=sellComment)
+    else if strategy.position_size > 0
+        strategy.close("Long", comment=sellComment)
+
+plot(tfMa, "MA", color=color.new(color.blue, 0), linewidth=2)
+plot(not na(tfMa) ? tfMa * (buyThreshold / 100.0) : na, "Buy Band", color=color.new(color.green, 40), style=plot.style_linebr)
+plot(not na(tfMa) ? tfMa * (sellThreshold / 100.0) : na, "Sell Band", color=color.new(color.red, 40), style=plot.style_linebr)
+plotshape(buyCondition, title="Buy Signal", style=shape.triangleup, location=location.belowbar, color=color.green, size=size.small, text="BUY")
+plotshape(sellCondition, title="Sell Signal", style=shape.triangledown, location=location.abovebar, color=color.red, size=size.small, text="SELL")`,
+
+      "strategy_trend_crossover.pine": `//@version=6
+strategy(
+    "Trend Following - MA Crossover (trend_crossover)",
+    shorttitle="Trend Crossover",
+    overlay=true,
+    initial_capital=10000000,
+    default_qty_type=strategy.percent_of_equity,
+    default_qty_value=100,
+    commission_type=strategy.commission.percent,
+    commission_value=0.015
+)
+
+string grpInterval = "Time Interval"
+string timeIntervalInput = input.string("1D", "Time Interval", options=["1h", "4h", "1D", "1W", "2W", "1M"], group=grpInterval)
+
+f_resolveTimeframe(string intervalStr) =>
+    switch intervalStr
+        "1h" => "60"
+        "4h" => "240"
+        "1D" => "1D"
+        "1W" => "1W"
+        "2W" => "2W"
+        "1M" => "1M"
+        => timeframe.period
+
+string targetTf = f_resolveTimeframe(timeIntervalInput)
+
+string grpParams = "Parameters (trend_crossover)"
+int   shortMaPeriod = input.int(5,      "Short MA Period",      minval=1, group=grpParams)
+int   longMaPeriod  = input.int(20,     "Long MA Period",       minval=1, group=grpParams)
+float buyStrength   = input.float(0.70, "Buy Strength (Fixed)", minval=0.0, maxval=1.0, step=0.05, group=grpParams)
+float sellStrength  = input.float(0.70, "Sell Strength (Fixed)",minval=0.0, maxval=1.0, step=0.05, group=grpParams)
+
+string grpExec = "Execution"
+bool useStrengthSizing = input.bool(false, "Scale Position by Signal Strength", group=grpExec)
+bool allowShort        = input.bool(false, "Allow Short Entry on Sell Signal",  group=grpExec)
+
+[tfShortMa, tfLongMa] = request.security(syminfo.tickerid, targetTf, [ta.sma(close, shortMaPeriod), ta.sma(close, longMaPeriod)], gaps=barmerge.gaps_off, lookahead=barmerge.lookahead_off)
+
+bool buyCondition  = ta.crossover(tfShortMa, tfLongMa)
+bool sellCondition = ta.crossunder(tfShortMa, tfLongMa)
+
+if buyCondition
+    string buyComment = "BUY Golden Cross (str=" + str.tostring(buyStrength, "#.##") + ")"
+    if useStrengthSizing
+        strategy.entry("Long", strategy.long, qty=strategy.equity * buyStrength / close, comment=buyComment)
+    else
+        strategy.entry("Long", strategy.long, comment=buyComment)
+
+if sellCondition
+    string sellComment = "SELL Dead Cross (str=" + str.tostring(sellStrength, "#.##") + ")"
+    if allowShort
+        if useStrengthSizing
+            strategy.entry("Short", strategy.short, qty=strategy.equity * sellStrength / close, comment=sellComment)
+        else
+            strategy.entry("Short", strategy.short, comment=sellComment)
+    else if strategy.position_size > 0
+        strategy.close("Long", comment=sellComment)
+
+plot(tfShortMa, "Short MA", color=color.new(color.teal, 0), linewidth=2)
+plot(tfLongMa,  "Long MA",  color=color.new(color.orange, 0), linewidth=2)
+plotshape(buyCondition, title="Buy Signal", style=shape.triangleup, location=location.belowbar, color=color.green, size=size.small, text="BUY")
+plotshape(sellCondition, title="Sell Signal", style=shape.triangledown, location=location.abovebar, color=color.red, size=size.small, text="SELL")`,
+
+      "strategy_trend_level.pine": `//@version=6
+strategy(
+    "Trend Following - Level & Direction (trend_level)",
+    shorttitle="Trend Level",
+    overlay=true,
+    initial_capital=10000000,
+    default_qty_type=strategy.percent_of_equity,
+    default_qty_value=100,
+    commission_type=strategy.commission.percent,
+    commission_value=0.015
+)
+
+string grpInterval = "Time Interval"
+string timeIntervalInput = input.string("1D", "Time Interval", options=["1h", "4h", "1D", "1W", "2W", "1M"], group=grpInterval)
+
+f_resolveTimeframe(string intervalStr) =>
+    switch intervalStr
+        "1h" => "60"
+        "4h" => "240"
+        "1D" => "1D"
+        "1W" => "1W"
+        "2W" => "2W"
+        "1M" => "1M"
+        => timeframe.period
+
+string targetTf = f_resolveTimeframe(timeIntervalInput)
+
+string grpParams = "Parameters (trend_level)"
+int   maPeriod     = input.int(60,     "Trend MA Period",      minval=1, group=grpParams)
+float buyStrength  = input.float(0.65, "Buy Strength (Fixed)", minval=0.0, maxval=1.0, step=0.05, group=grpParams)
+float sellStrength = input.float(0.65, "Sell Strength (Fixed)",minval=0.0, maxval=1.0, step=0.05, group=grpParams)
+
+string grpExec = "Execution"
+bool useStrengthSizing = input.bool(false, "Scale Position by Signal Strength", group=grpExec)
+bool allowShort        = input.bool(false, "Allow Short Entry on Sell Signal",  group=grpExec)
+
+[tfClose, tfPrevClose, tfMa] = request.security(syminfo.tickerid, targetTf, [close, close[1], ta.sma(close, maPeriod)], gaps=barmerge.gaps_off, lookahead=barmerge.lookahead_off)
+
+bool buyCondition  = not na(tfMa) and not na(tfPrevClose) and tfClose > tfMa and tfClose > tfPrevClose
+bool sellCondition = not na(tfMa) and not na(tfPrevClose) and tfClose < tfMa and tfClose < tfPrevClose
+
+if buyCondition
+    string buyComment = "BUY Level (str=" + str.tostring(buyStrength, "#.##") + ")"
+    if useStrengthSizing
+        strategy.entry("Long", strategy.long, qty=strategy.equity * buyStrength / close, comment=buyComment)
+    else
+        strategy.entry("Long", strategy.long, comment=buyComment)
+
+if sellCondition
+    string sellComment = "SELL Level (str=" + str.tostring(sellStrength, "#.##") + ")"
+    if allowShort
+        if useStrengthSizing
+            strategy.entry("Short", strategy.short, qty=strategy.equity * sellStrength / close, comment=sellComment)
+        else
+            strategy.entry("Short", strategy.short, comment=sellComment)
+    else if strategy.position_size > 0
+        strategy.close("Long", comment=sellComment)
+
+plot(tfMa, "Trend MA", color=color.new(color.purple, 0), linewidth=2)
+plotshape(buyCondition, title="Buy Signal", style=shape.triangleup, location=location.belowbar, color=color.green, size=size.small, text="BUY")
+plotshape(sellCondition, title="Sell Signal", style=shape.triangledown, location=location.abovebar, color=color.red, size=size.small, text="SELL")`,
+
+      "strategy_trend_momentum_short.pine": `//@version=6
+strategy(
+    "Momentum - Short Consecutive Bars (trend_momentum_short)",
+    shorttitle="Mom Short",
+    overlay=true,
+    initial_capital=10000000,
+    default_qty_type=strategy.percent_of_equity,
+    default_qty_value=100,
+    commission_type=strategy.commission.percent,
+    commission_value=0.015
+)
+
+string grpInterval = "Time Interval"
+string timeIntervalInput = input.string("1D", "Time Interval", options=["1h", "4h", "1D", "1W", "2W", "1M"], group=grpInterval)
+
+f_resolveTimeframe(string intervalStr) =>
+    switch intervalStr
+        "1h" => "60"
+        "4h" => "240"
+        "1D" => "1D"
+        "1W" => "1W"
+        "2W" => "2W"
+        "1M" => "1M"
+        => timeframe.period
+
+string targetTf = f_resolveTimeframe(timeIntervalInput)
+
+string grpParams = "Parameters (trend_momentum_short)"
+int   consecutiveBars = input.int(5,     "Consecutive Bars (N)",  minval=1, group=grpParams)
+float baseStrength    = input.float(0.5, "Base Strength",         minval=0.0, maxval=1.0, step=0.05, group=grpParams)
+float stepStrength    = input.float(0.08,"Step Strength per Bar", minval=0.0, maxval=1.0, step=0.01, group=grpParams)
+float maxStrength     = input.float(0.9, "Max Strength",          minval=0.0, maxval=1.0, step=0.05, group=grpParams)
+
+string grpExec = "Execution"
+bool useStrengthSizing = input.bool(false, "Scale Position by Signal Strength", group=grpExec)
+bool allowShort        = input.bool(false, "Allow Short Entry on Sell Signal",  group=grpExec)
+
+f_consecutiveCounts() =>
+    var int upCnt = 0
+    var int dnCnt = 0
+    if not na(close[1])
+        if close > close[1]
+            upCnt += 1
+            dnCnt := 0
+        else if close < close[1]
+            dnCnt += 1
+            upCnt := 0
+        else
+            upCnt := 0
+            dnCnt := 0
+    [upCnt, dnCnt]
+
+[upBars, downBars] = request.security(syminfo.tickerid, targetTf, f_consecutiveCounts(), gaps=barmerge.gaps_off, lookahead=barmerge.lookahead_off)
+
+bool  buyCondition  = upBars >= consecutiveBars
+float buyStrength   = buyCondition ? math.min(maxStrength, baseStrength + upBars * stepStrength) : 0.0
+bool  sellCondition = downBars >= consecutiveBars
+float sellStrength  = sellCondition ? math.min(maxStrength, baseStrength + downBars * stepStrength) : 0.0
+
+if buyCondition
+    string buyComment = "BUY (" + str.tostring(upBars) + " up bars, str=" + str.tostring(buyStrength, "#.##") + ")"
+    if useStrengthSizing
+        strategy.entry("Long", strategy.long, qty=strategy.equity * buyStrength / close, comment=buyComment)
+    else
+        strategy.entry("Long", strategy.long, comment=buyComment)
+
+if sellCondition
+    string sellComment = "SELL (" + str.tostring(downBars) + " down bars, str=" + str.tostring(sellStrength, "#.##") + ")"
+    if allowShort
+        if useStrengthSizing
+            strategy.entry("Short", strategy.short, qty=strategy.equity * sellStrength / close, comment=sellComment)
+        else
+            strategy.entry("Short", strategy.short, comment=sellComment)
+    else if strategy.position_size > 0
+        strategy.close("Long", comment=sellComment)
+
+plotshape(buyCondition, title="Buy Signal", style=shape.triangleup, location=location.belowbar, color=color.green, size=size.small, text="BUY")
+plotshape(sellCondition, title="Sell Signal", style=shape.triangledown, location=location.abovebar, color=color.red, size=size.small, text="SELL")`,
+
+      "strategy_trend_momentum_mid.pine": `//@version=6
+strategy(
+    "Momentum - Mid Lookback Return (trend_momentum_mid)",
+    shorttitle="Mom Mid",
+    overlay=true,
+    initial_capital=10000000,
+    default_qty_type=strategy.percent_of_equity,
+    default_qty_value=100,
+    commission_type=strategy.commission.percent,
+    commission_value=0.015
+)
+
+string grpInterval = "Time Interval"
+string timeIntervalInput = input.string("1D", "Time Interval", options=["1h", "4h", "1D", "1W", "2W", "1M"], group=grpInterval)
+
+f_resolveTimeframe(string intervalStr) =>
+    switch intervalStr
+        "1h" => "60"
+        "4h" => "240"
+        "1D" => "1D"
+        "1W" => "1W"
+        "2W" => "2W"
+        "1M" => "1M"
+        => timeframe.period
+
+string targetTf = f_resolveTimeframe(timeIntervalInput)
+
+string grpParams = "Parameters (trend_momentum_mid)"
+int   lookbackBars   = input.int(60,     "Lookback Bars",             minval=1, group=grpParams)
+float buyReturnPct   = input.float(30.0, "Buy Return Threshold (%)",  step=1.0, group=grpParams)
+float sellReturnPct  = input.float(-20.0,"Sell Return Threshold (%)", step=1.0, group=grpParams)
+float buyBaseStr     = input.float(0.5,  "Buy Base Strength",         minval=0.0, maxval=1.0, step=0.05, group=grpParams)
+float buyMaxStr      = input.float(1.0,  "Buy Max Strength",          minval=0.0, maxval=1.0, step=0.05, group=grpParams)
+float sellStrength   = input.float(0.80, "Sell Strength (Fixed)",     minval=0.0, maxval=1.0, step=0.05, group=grpParams)
+
+string grpExec = "Execution"
+bool useStrengthSizing = input.bool(false, "Scale Position by Signal Strength", group=grpExec)
+bool allowShort        = input.bool(false, "Allow Short Entry on Sell Signal",  group=grpExec)
+
+float retDecimal = request.security(syminfo.tickerid, targetTf, not na(close[lookbackBars]) and close[lookbackBars] != 0.0 ? (close - close[lookbackBars]) / close[lookbackBars] : na, gaps=barmerge.gaps_off, lookahead=barmerge.lookahead_off)
+float retPct = not na(retDecimal) ? retDecimal * 100.0 : na
+
+bool  buyCondition  = not na(retPct) and retPct >= buyReturnPct
+float buyStrength   = buyCondition ? math.min(buyMaxStr, buyBaseStr + retDecimal) : 0.0
+bool  sellCondition = not na(retPct) and retPct <= sellReturnPct
+float activeSellStr = sellCondition ? sellStrength : 0.0
+
+if buyCondition
+    string buyComment = "BUY (+" + str.tostring(retPct, "#.##") + "%, str=" + str.tostring(buyStrength, "#.##") + ")"
+    if useStrengthSizing
+        strategy.entry("Long", strategy.long, qty=strategy.equity * buyStrength / close, comment=buyComment)
+    else
+        strategy.entry("Long", strategy.long, comment=buyComment)
+
+if sellCondition
+    string sellComment = "SELL (" + str.tostring(retPct, "#.##") + "%, str=" + str.tostring(activeSellStr, "#.##") + ")"
+    if allowShort
+        if useStrengthSizing
+            strategy.entry("Short", strategy.short, qty=strategy.equity * activeSellStr / close, comment=sellComment)
+        else
+            strategy.entry("Short", strategy.short, comment=sellComment)
+    else if strategy.position_size > 0
+        strategy.close("Long", comment=sellComment)
+
+plotshape(buyCondition, title="Buy Signal", style=shape.triangleup, location=location.belowbar, color=color.green, size=size.small, text="BUY")
+plotshape(sellCondition, title="Sell Signal", style=shape.triangledown, location=location.abovebar, color=color.red, size=size.small, text="SELL")`
+    };
+
+    const cardsContainer = document.getElementById('cards-container');
+    const filterChips = document.getElementById('filter-chips');
     const toast = document.getElementById('toast');
     const modal = document.getElementById('code-modal');
+    const modalBadges = document.getElementById('modal-badges');
     const modalTitle = document.getElementById('modal-title');
     const modalSubtitle = document.getElementById('modal-subtitle');
+    const modalStrategyDetails = document.getElementById('modal-strategy-details');
+    const modalSignals = document.getElementById('modal-signals');
+    const modalParamsBody = document.getElementById('modal-params-body');
+    const modalFilename = document.getElementById('modal-filename');
     const modalCode = document.getElementById('modal-code');
     const modalCopyBtn = document.getElementById('modal-copy-btn');
     const modalCloseBtn = document.getElementById('modal-close-btn');
 
     let toastTimer = null;
     let activeModalScript = null;
+    let currentFilter = 'all';
+    let allItems = [];
+
+    function escapeHtml(str) {
+      return String(str ?? '')
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;')
+        .replace(/'/g, '&#39;');
+    }
 
     function showToast(msg) {
       toast.textContent = msg;
@@ -841,11 +1687,92 @@ plotshape(pyramidSignal, title = "Pyramid Add", location = location.belowbar,
       showToast('Pine Script 코드가 클립보드에 복사되었습니다.');
     }
 
-    function openModal(script) {
-      activeModalScript = script;
-      modalTitle.textContent = script.title;
-      modalSubtitle.textContent = script.subtitle;
-      modalCode.textContent = script.code;
+    function buildStructuredItems(config, pinesByFile) {
+      const defaultInterval = config?.defaults?.time_interval?.value ?? '1D';
+      const defaultEnabled = config?.defaults?.enabled?.value ?? true;
+      const items = [];
+
+      Object.entries(config?.categories || {}).forEach(([catKey, catVal]) => {
+        const catInterval = catVal.time_interval ?? defaultInterval;
+        const catEnabled = catVal.enabled ?? defaultEnabled;
+
+        Object.entries(catVal.strategies || {}).forEach(([stratKey, stratVal]) => {
+          const meta = STRATEGY_META[stratKey];
+          if (!meta) return;
+
+          const resolvedInterval = stratVal.time_interval ?? catInterval;
+          const resolvedEnabled = stratVal.enabled ?? catEnabled;
+          const params = stratVal.parameters || {};
+          const paramTags = Object.entries(params)
+            .slice(0, 4)
+            .map(([k, v]) => `${k}=${v.value}`);
+
+          items.push({
+            id: stratKey,
+            category: catKey,
+            categoryLabel: meta.categoryLabel,
+            type: resolvedInterval,
+            badgeClass: meta.badgeClass,
+            title: meta.title,
+            subtitle: stratVal.description,
+            filename: meta.file,
+            enabled: resolvedEnabled,
+            tags: [`key:${stratKey}`, ...paramTags],
+            buy: stratVal.buy,
+            sell: stratVal.sell,
+            parameters: params,
+            code: pinesByFile[meta.file] || FALLBACK_PINES[meta.file] || ''
+          });
+        });
+      });
+
+      return items;
+    }
+
+    function renderSignalBoxes(buy, sell, includeStrength) {
+      const renderOne = (side, data) => {
+        const isBuy = side === 'buy';
+        const strengthHtml = includeStrength && data.strength_formula
+          ? `<div class="signal-desc" style="margin-top:4px;"><strong>강도:</strong> <span class="mono-inline">${escapeHtml(data.strength_formula)}</span>${data.strength_description ? ` — ${escapeHtml(data.strength_description)}` : ''}</div>`
+          : '';
+        return `
+          <div class="signal-item ${isBuy ? 'signal-buy' : 'signal-sell'}">
+            <span class="signal-label">${isBuy ? 'BUY' : 'SELL'}</span>
+            <div class="signal-cond">${escapeHtml(data.condition)}</div>
+            <div class="signal-desc">${escapeHtml(data.description)}</div>
+            ${strengthHtml}
+          </div>
+        `;
+      };
+      return `${buy ? renderOne('buy', buy) : ''}${sell ? renderOne('sell', sell) : ''}`;
+    }
+
+    function openModal(item) {
+      activeModalScript = item;
+      modalBadges.innerHTML = `
+        <span class="badge ${item.badgeClass}">${escapeHtml(item.categoryLabel)}</span>
+        <span class="badge badge-neutral">${escapeHtml(item.type)}</span>
+      `;
+      modalTitle.textContent = item.title;
+      modalSubtitle.textContent = item.subtitle;
+      modalFilename.textContent = item.filename || 'pine-script-v6.pine';
+      modalCode.textContent = item.code;
+
+      if (item.parameters && (item.buy || item.sell)) {
+        modalSignals.innerHTML = renderSignalBoxes(item.buy, item.sell, true);
+        modalParamsBody.innerHTML = Object.entries(item.parameters).map(([key, param]) => `
+          <tr>
+            <td class="mono-inline">${escapeHtml(key)}</td>
+            <td class="mono-inline">${escapeHtml(param.value)} (${escapeHtml(param.default)})</td>
+            <td class="mono-inline">${escapeHtml(param.unit || '-')}</td>
+            <td>${escapeHtml(param.description || '')}</td>
+          </tr>
+        `).join('');
+        modalStrategyDetails.style.display = 'flex';
+      } else {
+        modalStrategyDetails.style.display = 'none';
+      }
+
       modal.classList.add('open');
     }
 
@@ -854,39 +1781,108 @@ plotshape(pyramidSignal, title = "Pyramid Add", location = location.belowbar,
       activeModalScript = null;
     }
 
-    SCRIPTS.forEach((script) => {
-      const card = document.createElement('article');
-      card.className = 'card card-script';
+    function renderCards() {
+      const visible = currentFilter === 'all'
+        ? allItems
+        : allItems.filter((item) => item.category === currentFilter);
 
-      card.innerHTML = `
-        <div>
-          <div class="badge-row" style="margin-bottom: 8px;">
-            <span class="badge ${script.badgeClass}">${script.type}</span>
+      cardsContainer.innerHTML = '';
+
+      visible.forEach((item) => {
+        const card = document.createElement('article');
+        card.className = 'card card-script';
+
+        const signalHtml = (item.buy || item.sell)
+          ? `<div class="signal-summary">${renderSignalBoxes(item.buy, item.sell, false)}</div>`
+          : '';
+
+        card.innerHTML = `
+          <div>
+            <div class="badge-row" style="margin-bottom: 8px;">
+              <span class="badge ${item.badgeClass}">${escapeHtml(item.categoryLabel)}</span>
+              <span class="badge badge-neutral">${escapeHtml(item.type)}</span>
+            </div>
+            <h2 style="margin-bottom: 10px;">${escapeHtml(item.title)}</h2>
+
+            <div class="tag-list">
+              ${item.tags.map(t => `<span class="tag">${escapeHtml(t)}</span>`).join('')}
+            </div>
+
+            <p class="script-desc">${escapeHtml(item.subtitle)}</p>
+            ${signalHtml}
           </div>
-          <h2 style="margin-bottom: 10px;">${script.title}</h2>
 
-          <div class="tag-list">
-            ${script.tags.map(t => `<span class="tag">${t}</span>`).join('')}
+          <div class="btn-group" style="justify-content: flex-end; margin-top: 8px;">
+            <button type="button" class="btn btn-secondary expand-btn">크게 보기</button>
+            <button type="button" class="btn copy-btn">복사</button>
           </div>
+        `;
 
-          <p class="script-desc">${script.subtitle}</p>
-        </div>
+        card.querySelector('.copy-btn').addEventListener('click', (e) => {
+          copyToClipboard(item.code, e.currentTarget);
+        });
 
-        <div class="btn-group" style="justify-content: flex-end; margin-top: 8px;">
-          <button type="button" class="btn btn-secondary expand-btn">크게 보기</button>
-          <button type="button" class="btn copy-btn">복사</button>
-        </div>
-      `;
+        card.querySelector('.expand-btn').addEventListener('click', () => {
+          openModal(item);
+        });
 
-      card.querySelector('.copy-btn').addEventListener('click', (e) => {
-        copyToClipboard(script.code, e.currentTarget);
+        cardsContainer.appendChild(card);
       });
+    }
 
-      card.querySelector('.expand-btn').addEventListener('click', () => {
-        openModal(script);
+    async function loadAllData() {
+      let config = FALLBACK_CONFIG;
+      const pinesByFile = { ...FALLBACK_PINES };
+
+      try {
+        const configRes = await fetch('./strategy/strategy-technical.json');
+        if (configRes.ok) {
+          config = await configRes.json();
+        }
+
+        const fileNames = Object.values(STRATEGY_META).map((m) => m.file);
+        const pineResults = await Promise.all(
+          fileNames.map(async (file) => {
+            try {
+              const res = await fetch(`./strategy/${file}`);
+              if (res.ok) {
+                return [file, await res.text()];
+              }
+            } catch {
+              // fallback 유지
+            }
+            return [file, null];
+          })
+        );
+
+        pineResults.forEach(([file, text]) => {
+          if (text) pinesByFile[file] = text;
+        });
+      } catch {
+        // file:// 환경 등 fetch 불가 시 내장 fallback 사용
+      }
+
+      const structuredItems = buildStructuredItems(config, pinesByFile);
+      const legacyItems = LEGACY_SCRIPTS.map((s) => ({
+        ...s,
+        category: 'legacy',
+        categoryLabel: '기존 예시',
+        badgeClass: 'badge-neutral',
+        filename: `${s.id}.pine`
+      }));
+
+      allItems = [...structuredItems, ...legacyItems];
+      renderCards();
+    }
+
+    filterChips.addEventListener('click', (e) => {
+      const btn = e.target.closest('.filter-chip');
+      if (!btn) return;
+      currentFilter = btn.dataset.filter;
+      filterChips.querySelectorAll('.filter-chip').forEach((chip) => {
+        chip.classList.toggle('active', chip === btn);
       });
-
-      root.appendChild(card);
+      renderCards();
     });
 
     modalCopyBtn.addEventListener('click', (e) => {
@@ -903,6 +1899,8 @@ plotshape(pyramidSignal, title = "Pyramid Add", location = location.belowbar,
         closeModal();
       }
     });
+
+    loadAllData();
   </script>
 </body>
 

@@ -1,0 +1,887 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Technical Strategy Viewer</title>
+  <link href="https://unpkg.com/tabulator-tables/dist/css/tabulator.min.css" rel="stylesheet" />
+  <script type="text/javascript" src="https://unpkg.com/tabulator-tables/dist/js/tabulator.min.js"></script>
+  <style>
+    :root {
+      --bg: #f8fafc;
+      --surface: #ffffff;
+      --border: #e2e8f0;
+      --text: #0f172a;
+      --muted: #64748b;
+      --accent: #2563eb;
+      --accent-soft: #eff6ff;
+      --buy-bg: #ecfdf5;
+      --buy-text: #065f46;
+      --sell-bg: #fef2f2;
+      --sell-text: #991b1b;
+      --chip-bg: #f1f5f9;
+      --mono: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+    }
+
+    * { box-sizing: border-box; }
+
+    body {
+      margin: 0;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Noto Sans KR", sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.5;
+    }
+
+    .container {
+      max-width: 1480px;
+      margin: 0 auto;
+      padding: 24px;
+    }
+
+    header {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: flex-start;
+      gap: 16px;
+      margin-bottom: 20px;
+    }
+
+    h1 {
+      margin: 0 0 6px;
+      font-size: 22px;
+      font-weight: 700;
+      letter-spacing: -0.02em;
+    }
+
+    .subtitle {
+      margin: 0;
+      color: var(--muted);
+      font-size: 13.5px;
+      max-width: 820px;
+    }
+
+    .header-actions {
+      display: flex;
+      gap: 8px;
+      align-items: center;
+    }
+
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 8px 14px;
+      border-radius: 8px;
+      border: 1px solid var(--border);
+      background: var(--surface);
+      color: var(--text);
+      font-size: 13px;
+      font-weight: 500;
+      cursor: pointer;
+      transition: all 0.15s ease;
+    }
+
+    .btn:hover {
+      border-color: #cbd5e1;
+      background: #f8fafc;
+    }
+
+    .btn-primary {
+      background: var(--accent);
+      border-color: var(--accent);
+      color: #fff;
+    }
+
+    .btn-primary:hover {
+      background: #1d4ed8;
+      border-color: #1d4ed8;
+    }
+
+    .summary-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+      gap: 12px;
+      margin-bottom: 20px;
+    }
+
+    .card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 14px 16px;
+    }
+
+    .card-label {
+      font-size: 12px;
+      color: var(--muted);
+      font-weight: 600;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+      margin-bottom: 6px;
+    }
+
+    .card-value {
+      font-size: 18px;
+      font-weight: 700;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    .card-sub {
+      margin-top: 4px;
+      font-size: 12px;
+      color: var(--muted);
+    }
+
+    .toolbar {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: 12px;
+      margin-bottom: 14px;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 12px 14px;
+    }
+
+    .tabs {
+      display: flex;
+      gap: 6px;
+    }
+
+    .tab-btn {
+      padding: 7px 14px;
+      border-radius: 7px;
+      border: 1px solid transparent;
+      background: transparent;
+      color: var(--muted);
+      font-size: 13px;
+      font-weight: 600;
+      cursor: pointer;
+    }
+
+    .tab-btn.active {
+      background: var(--accent-soft);
+      color: var(--accent);
+      border-color: #bfdbfe;
+    }
+
+    .filters {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .search-input {
+      padding: 7px 12px;
+      border: 1px solid var(--border);
+      border-radius: 7px;
+      font-size: 13px;
+      min-width: 240px;
+      outline: none;
+    }
+
+    .search-input:focus {
+      border-color: var(--accent);
+      box-shadow: 0 0 0 3px rgba(37, 99, 235, 0.1);
+    }
+
+    select {
+      padding: 7px 10px;
+      border: 1px solid var(--border);
+      border-radius: 7px;
+      font-size: 13px;
+      background: var(--surface);
+      color: var(--text);
+    }
+
+    .table-wrap {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      overflow: hidden;
+    }
+
+    .tabulator {
+      border: none !important;
+      font-size: 13px;
+      background: var(--surface) !important;
+    }
+
+    .tabulator .tabulator-header {
+      background: #f1f5f9 !important;
+      border-bottom: 1px solid var(--border) !important;
+      font-weight: 600;
+      color: #334155;
+    }
+
+    .tabulator .tabulator-header .tabulator-col {
+      background: transparent !important;
+      border-right: 1px solid var(--border) !important;
+    }
+
+    .tabulator-row {
+      border-bottom: 1px solid var(--border) !important;
+    }
+
+    .tabulator-row.tabulator-row-even {
+      background-color: #fcfdff !important;
+    }
+
+    .tabulator-row .tabulator-cell {
+      border-right: 1px solid #f1f5f9 !important;
+      padding: 10px 12px !important;
+      vertical-align: top;
+      white-space: normal !important;
+      line-height: 1.45;
+    }
+
+    .tabulator .tabulator-group {
+      background: #eff6ff !important;
+      border-bottom: 1px solid #bfdbfe !important;
+      color: #1e3a8a !important;
+      font-weight: 700;
+      padding: 8px 12px !important;
+    }
+
+    .badge {
+      display: inline-block;
+      padding: 2px 8px;
+      border-radius: 999px;
+      font-size: 11.5px;
+      font-weight: 600;
+      font-family: var(--mono);
+    }
+
+    .badge-cat {
+      background: #e0e7ff;
+      color: #3730a3;
+    }
+
+    .badge-on {
+      background: #dcfce7;
+      color: #166534;
+    }
+
+    .badge-off {
+      background: #f1f5f9;
+      color: #475569;
+    }
+
+    .badge-interval {
+      background: #f1f5f9;
+      color: #0f172a;
+      border: 1px solid #cbd5e1;
+    }
+
+    .inherited-note {
+      display: block;
+      font-size: 11px;
+      color: var(--muted);
+      margin-top: 3px;
+    }
+
+    .mono {
+      font-family: var(--mono);
+      font-size: 12px;
+    }
+
+    .param-list {
+      display: flex;
+      flex-direction: column;
+      gap: 5px;
+    }
+
+    .param-item {
+      background: var(--chip-bg);
+      border-radius: 6px;
+      padding: 4px 8px;
+      font-size: 12px;
+    }
+
+    .param-key {
+      font-family: var(--mono);
+      font-weight: 600;
+      color: #1e293b;
+    }
+
+    .param-val {
+      font-family: var(--mono);
+      font-weight: 700;
+      color: var(--accent);
+    }
+
+    .param-desc {
+      color: var(--muted);
+      font-size: 11.5px;
+      margin-top: 1px;
+    }
+
+    .rule-box {
+      border-radius: 6px;
+      padding: 7px 9px;
+      font-size: 12px;
+    }
+
+    .rule-buy {
+      background: var(--buy-bg);
+      color: var(--buy-text);
+    }
+
+    .rule-sell {
+      background: var(--sell-bg);
+      color: var(--sell-text);
+    }
+
+    .rule-cond {
+      font-family: var(--mono);
+      font-weight: 700;
+      margin-bottom: 3px;
+      word-break: break-word;
+    }
+
+    .rule-strength {
+      font-family: var(--mono);
+      font-size: 11.5px;
+      margin-top: 4px;
+      opacity: 0.9;
+      word-break: break-word;
+    }
+
+    .json-view {
+      display: none;
+      padding: 16px;
+      background: #0f172a;
+      color: #e2e8f0;
+      font-family: var(--mono);
+      font-size: 12.5px;
+      overflow-x: auto;
+      margin: 0;
+      max-height: 75vh;
+    }
+
+    .hidden { display: none !important; }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <header>
+      <div>
+        <h1>Technical Strategy Viewer</h1>
+        <p id="configDesc" class="subtitle"></p>
+      </div>
+      <div class="header-actions">
+        <input id="fileInput" type="file" accept=".json,application/json" style="display:none" />
+        <button class="btn" onclick="document.getElementById('fileInput').click()">JSON 파일 불러오기</button>
+        <button class="btn btn-primary" onclick="resetEmbedded()">기본 내장 데이터로 복원</button>
+      </div>
+    </header>
+
+    <section class="summary-grid" id="summaryGrid"></section>
+
+    <div class="toolbar">
+      <div class="tabs">
+        <button class="tab-btn active" data-tab="strategies" onclick="switchTab('strategies')">전략별 보기 (6)</button>
+        <button class="tab-btn" data-tab="parameters" onclick="switchTab('parameters')">전체 파라미터 보기</button>
+        <button class="tab-btn" data-tab="json" onclick="switchTab('json')">Raw JSON</button>
+      </div>
+      <div class="filters" id="filterControls">
+        <select id="categoryFilter" onchange="applyFilters()">
+          <option value="">전체 카테고리</option>
+        </select>
+        <input id="searchInput" class="search-input" type="text" placeholder="전략명, 조건, 파라미터, 설명 검색..." oninput="applyFilters()" />
+        <label style="font-size:13px; display:inline-flex; align-items:center; gap:5px; cursor:pointer;">
+          <input type="checkbox" id="groupToggle" checked onchange="toggleGrouping()" />
+          카테고리별 그룹화
+        </label>
+      </div>
+    </div>
+
+    <div class="table-wrap">
+      <div id="strategiesTable"></div>
+      <div id="parametersTable" class="hidden"></div>
+      <pre id="rawJsonView" class="json-view"></pre>
+    </div>
+  </div>
+
+  <script>
+    const EMBEDDED_CONFIG = {
+      "$schema": "technical-strategy-config-v2",
+      "description": "기술적 매매 전략(Technical Strategy) 6종의 계층형 설정. time_interval 등 공통 속성은 defaults -> category -> strategy 순으로 상속되며, 하위 계층에서 null이 아닌 값을 지정할 때만 상위 설정을 덮어쓴다.",
+      "defaults": {
+        "enabled": {
+          "value": true,
+          "default": true,
+          "description": "전략 활성화 기본값. 하위 카테고리나 개별 전략에서 별도 지정이 없으면 이 값을 따른다."
+        },
+        "time_interval": {
+          "value": "1D",
+          "default": "1D",
+          "allowed": ["1h", "4h", "1D", "1W", "2W", "1M"],
+          "description": "전역 기본 봉 주기(time_interval). 1h=1시간봉, 4h=4시간봉, 1D=일봉, 1W=주봉, 2W=2주봉, 1M=월봉. 하위 계층에서 null이면 이 값을 상속하며, 변경 시 allowed 중 하나의 문자열로 오버라이드한다."
+        }
+      },
+      "categories": {
+        "mean_reversion": {
+          "description": "평균 회귀(역추세) 전략군. 단기 과매도/과매수 이탈 구간에서 평균으로의 회귀를 노린다.",
+          "time_interval": null,
+          "strategies": {
+            "rev_pullback": {
+              "enabled": null,
+              "time_interval": null,
+              "description": "단기 이동평균선 대비 과도한 가격 이탈(이격) 시 평균 회귀를 노리는 역추세(Pullback) 전략.",
+              "parameters": {
+                "ma_period": { "value": 5, "default": 5, "unit": "bars", "description": "기준 이동평균선 기간 N (적용된 time_interval의 봉 수. 예: 1h=5시간, 1D=5일, 1W=5주, 1M=5개월)." },
+                "buy_deviation_pct": { "value": -3.0, "default": -3.0, "unit": "percent", "description": "매수 진입 기준 이동평균 대비 이탈률(%). 기본값 -3.0% 이하 이탈 시 매수." },
+                "sell_deviation_pct": { "value": 3.0, "default": 3.0, "unit": "percent", "description": "매도 진입 기준 이동평균 대비 이탈률(%). 기본값 +3.0% 이상 이탈 시 매도." },
+                "base_strength": { "value": 0.5, "default": 0.5, "unit": "score", "description": "매수/매도 신호 강도 계산의 기본(최소) 점수." },
+                "strength_divisor": { "value": 10.0, "default": 10.0, "unit": "percent", "description": "이탈률(%)을 신호 강도로 환산할 때 나누는 값. 작을수록 이탈 폭에 따라 강도가 빠르게 증가한다." },
+                "max_strength": { "value": 1.0, "default": 1.0, "unit": "score", "description": "매수/매도 신호 강도의 최대 상한값." }
+              },
+              "buy": {
+                "condition": "deviation_pct <= buy_deviation_pct",
+                "description": "종가가 N봉 이동평균 대비 buy_deviation_pct(-M%) 이하로 하락 이탈할 때 매수.",
+                "strength_formula": "min(max_strength, base_strength + abs(deviation_pct) / strength_divisor)",
+                "strength_description": "하락 이탈 폭이 클수록 신호 강도가 증가하며 최대 max_strength(1.0)까지 상승."
+              },
+              "sell": {
+                "condition": "deviation_pct >= sell_deviation_pct",
+                "description": "종가가 N봉 이동평균 대비 sell_deviation_pct(+M%) 이상으로 상승 이탈할 때 매도.",
+                "strength_formula": "min(max_strength, base_strength + deviation_pct / strength_divisor)",
+                "strength_description": "상승 이탈 폭이 클수록 신호 강도가 증가하며 최대 max_strength(1.0)까지 상승."
+              }
+            },
+            "rev_disparity": {
+              "enabled": null,
+              "time_interval": null,
+              "description": "이동평균선 기준 이격도(Disparity = 종가 / 이동평균 * 100)의 과매도/과매수 구간을 활용하는 역추세 전략.",
+              "parameters": {
+                "ma_period": { "value": 20, "default": 20, "unit": "bars", "description": "이격도 계산에 사용할 이동평균 기간(봉 수). 원본 명세에 기간이 명시되지 않아 표준값 20을 기본값으로 설정." },
+                "buy_threshold": { "value": 90.0, "default": 90.0, "unit": "disparity", "description": "과매도 매수 기준 이격도. 이격도가 이 값 미만일 때 매수 신호 발생." },
+                "sell_threshold": { "value": 110.0, "default": 110.0, "unit": "disparity", "description": "과매수 매도 기준 이격도. 이격도가 이 값 초과일 때 매도 신호 발생." },
+                "base_strength": { "value": 0.5, "default": 0.5, "unit": "score", "description": "매수/매도 신호 강도 계산의 기본 점수." },
+                "strength_divisor": { "value": 20.0, "default": 20.0, "unit": "disparity", "description": "기준 이격도와의 차이를 신호 강도로 환산할 때 나누는 값." },
+                "max_strength": { "value": 1.0, "default": 1.0, "unit": "score", "description": "매수/매도 신호 강도의 최대 상한값." }
+              },
+              "buy": {
+                "condition": "disparity < buy_threshold",
+                "description": "이격도가 buy_threshold(90) 미만인 과매도 상태에서 매수.",
+                "strength_formula": "min(max_strength, (buy_threshold - disparity) / strength_divisor + base_strength)",
+                "strength_description": "과매도가 심화될수록(이격도가 낮아질수록) 신호 강도가 증가."
+              },
+              "sell": {
+                "condition": "disparity > sell_threshold",
+                "description": "이격도가 sell_threshold(110) 초과인 과매수 상태에서 매도.",
+                "strength_formula": "min(max_strength, (disparity - sell_threshold) / strength_divisor + base_strength)",
+                "strength_description": "과매수가 심화될수록(이격도가 높아질수록) 신호 강도가 증가."
+              }
+            }
+          }
+        },
+        "trend_following": {
+          "description": "추세 추종 전략군. 이동평균선 교차 또는 기준선 대비 가격 위치로 추세 방향을 판별한다.",
+          "time_interval": null,
+          "strategies": {
+            "trend_crossover": {
+              "enabled": null,
+              "time_interval": null,
+              "description": "단기 이동평균선과 장기 이동평균선의 교차(골든크로스/데드크로스)를 추종하는 추세 전략.",
+              "parameters": {
+                "short_ma_period": { "value": 5, "default": 5, "unit": "bars", "description": "단기 이동평균선 기간(봉 수)." },
+                "long_ma_period": { "value": 20, "default": 20, "unit": "bars", "description": "장기 이동평균선 기간(봉 수)." },
+                "buy_strength": { "value": 0.7, "default": 0.7, "unit": "score", "description": "골든크로스 발생 시 고정 매수 신호 강도." },
+                "sell_strength": { "value": 0.7, "default": 0.7, "unit": "score", "description": "데드크로스 발생 시 고정 매도 신호 강도." }
+              },
+              "buy": {
+                "condition": "cross_above(MA(short_ma_period), MA(long_ma_period))",
+                "description": "단기 이동평균선(MA 5)이 장기 이동평균선(MA 20)을 상향 돌파(골든크로스)할 때 매수.",
+                "strength_formula": "buy_strength",
+                "strength_description": "고정 강도 0.70 적용."
+              },
+              "sell": {
+                "condition": "cross_below(MA(short_ma_period), MA(long_ma_period))",
+                "description": "단기 이동평균선(MA 5)이 장기 이동평균선(MA 20)을 하향 돌파(데드크로스)할 때 매도.",
+                "strength_formula": "sell_strength",
+                "strength_description": "고정 강도 0.70 적용."
+              }
+            },
+            "trend_level": {
+              "enabled": null,
+              "time_interval": null,
+              "description": "중기 이동평균선 위/아래의 추세 위치와 직전 봉 대비 등락 방향을 결합해 진입하는 추세 전략.",
+              "parameters": {
+                "ma_period": { "value": 60, "default": 60, "unit": "bars", "description": "추세 기준 이동평균선 기간(봉 수)." },
+                "buy_strength": { "value": 0.65, "default": 0.65, "unit": "score", "description": "매수 조건 충족 시 고정 매수 신호 강도." },
+                "sell_strength": { "value": 0.65, "default": 0.65, "unit": "score", "description": "매도 조건 충족 시 고정 매도 신호 강도." }
+              },
+              "buy": {
+                "condition": "close > MA(ma_period) and close > prev_close",
+                "description": "현재 종가가 MA(60) 위에 있고 직전 봉 종가 대비 상승했을 때 매수(1D 기준 전일 대비 상승).",
+                "strength_formula": "buy_strength",
+                "strength_description": "고정 강도 0.65 적용."
+              },
+              "sell": {
+                "condition": "close < MA(ma_period) and close < prev_close",
+                "description": "현재 종가가 MA(60) 아래에 있고 직전 봉 종가 대비 하락했을 때 매도(1D 기준 전일 대비 하락).",
+                "strength_formula": "sell_strength",
+                "strength_description": "고정 강도 0.65 적용."
+              }
+            }
+          }
+        },
+        "momentum": {
+          "description": "모멘텀 추종 전략군. 연속 등락 봉 수나 일정 기간 누적 수익률의 관성을 활용한다.",
+          "time_interval": null,
+          "strategies": {
+            "trend_momentum_short": {
+              "enabled": null,
+              "time_interval": null,
+              "description": "연속 상승 또는 연속 하락 봉 수에 기반해 단기 모멘텀을 추종하는 전략.",
+              "parameters": {
+                "consecutive_bars": { "value": 5, "default": 5, "unit": "bars", "description": "신호 발생을 위한 최소 연속 상승/하락 봉 수 N (1D 기준 기본값 5일)." },
+                "base_strength": { "value": 0.5, "default": 0.5, "unit": "score", "description": "연속 상승/하락 신호 강도 계산의 기본 점수." },
+                "step_strength": { "value": 0.08, "default": 0.08, "unit": "score", "description": "연속 봉 수 1개당 가산되는 신호 강도." },
+                "max_strength": { "value": 0.9, "default": 0.9, "unit": "score", "description": "매수/매도 신호 강도의 최대 상한값." }
+              },
+              "buy": {
+                "condition": "up_bars >= consecutive_bars",
+                "description": "N봉 연속 상승 시 매수(1D 기준 N일 연속 상승).",
+                "strength_formula": "min(max_strength, base_strength + up_bars * step_strength)",
+                "strength_description": "연속 상승 봉 수가 길수록 신호 강도가 증가하며 상한은 max_strength(0.9)."
+              },
+              "sell": {
+                "condition": "down_bars >= consecutive_bars",
+                "description": "N봉 연속 하락 시 매도(1D 기준 N일 연속 하락).",
+                "strength_formula": "min(max_strength, base_strength + down_bars * step_strength)",
+                "strength_description": "연속 하락 봉 수가 길수록 신호 강도가 증가하며 상한은 max_strength(0.9)."
+              }
+            },
+            "trend_momentum_mid": {
+              "enabled": null,
+              "time_interval": null,
+              "description": "일정 기간(기본 60봉) 누적 수익률 임계치를 기준으로 중기 모멘텀을 추종하는 전략.",
+              "parameters": {
+                "lookback_bars": { "value": 60, "default": 60, "unit": "bars", "description": "누적 수익률을 계산할 과거 기간(봉 수). 1D 기준 기본값 60일." },
+                "buy_return_pct": { "value": 30.0, "default": 30.0, "unit": "percent", "description": "매수 기준 누적 수익률(%). 기본값 +30% 이상일 때 매수." },
+                "sell_return_pct": { "value": -20.0, "default": -20.0, "unit": "percent", "description": "매도 기준 누적 수익률(%). 기본값 -20% 이하일 때 매도." },
+                "buy_base_strength": { "value": 0.5, "default": 0.5, "unit": "score", "description": "매수 신호 강도 계산의 기본 점수." },
+                "buy_max_strength": { "value": 1.0, "default": 1.0, "unit": "score", "description": "매수 신호 강도의 최대 상한값." },
+                "sell_strength": { "value": 0.8, "default": 0.8, "unit": "score", "description": "매도 조건 충족 시 고정 매도 신호 강도." }
+              },
+              "buy": {
+                "condition": "return_pct(lookback_bars) >= buy_return_pct",
+                "description": "lookback_bars(60봉) 수익률이 buy_return_pct(+30%) 이상일 때 매수.",
+                "strength_formula": "min(buy_max_strength, buy_base_strength + returns)",
+                "strength_description": "수익률(소수 비율, 예: +30% = 0.30)이 높을수록 강도가 증가하며 상한은 1.0."
+              },
+              "sell": {
+                "condition": "return_pct(lookback_bars) <= sell_return_pct",
+                "description": "lookback_bars(60봉) 수익률이 sell_return_pct(-20%) 이하일 때 매도.",
+                "strength_formula": "sell_strength",
+                "strength_description": "고정 강도 0.80 적용."
+              }
+            }
+          }
+        }
+      }
+    };
+
+    let currentConfig = structuredClone(EMBEDDED_CONFIG);
+    let strategiesTable = null;
+    let parametersTable = null;
+    let activeTab = "strategies";
+
+    function escapeHtml(str) {
+      return String(str ?? "")
+        .replace(/&/g, "&amp;")
+        .replace(/</g, "&lt;")
+        .replace(/>/g, "&gt;")
+        .replace(/"/g, "&quot;");
+    }
+
+    function normalizeData(config) {
+      const defaultEnabled = config?.defaults?.enabled?.value ?? true;
+      const defaultInterval = config?.defaults?.time_interval?.value ?? "1D";
+      const strategyRows = [];
+      const paramRows = [];
+
+      const categories = config?.categories || {};
+      for (const [catName, catObj] of Object.entries(categories)) {
+        const catInterval = catObj.time_interval ?? null;
+        const strategies = catObj.strategies || {};
+
+        for (const [stratName, stratObj] of Object.entries(strategies)) {
+          const resolvedEnabled = stratObj.enabled ?? defaultEnabled;
+          const resolvedInterval = stratObj.time_interval ?? catInterval ?? defaultInterval;
+          const intervalSource = stratObj.time_interval != null
+            ? "strategy"
+            : (catInterval != null ? "category" : "default");
+
+          const paramsObj = stratObj.parameters || {};
+          const searchBlob = [
+            catName,
+            stratName,
+            stratObj.description,
+            stratObj.buy?.condition,
+            stratObj.buy?.description,
+            stratObj.sell?.condition,
+            stratObj.sell?.description,
+            ...Object.entries(paramsObj).flatMap(([k, v]) => [k, v.value, v.description])
+          ].join(" ").toLowerCase();
+
+          strategyRows.push({
+            category: catName,
+            category_desc: catObj.description || "",
+            name: stratName,
+            enabled: resolvedEnabled,
+            enabled_inherited: stratObj.enabled == null,
+            time_interval: resolvedInterval,
+            interval_source: intervalSource,
+            description: stratObj.description || "",
+            parameters: paramsObj,
+            buy: stratObj.buy || {},
+            sell: stratObj.sell || {},
+            _search: searchBlob
+          });
+
+          for (const [paramName, p] of Object.entries(paramsObj)) {
+            paramRows.push({
+              category: catName,
+              strategy: stratName,
+              parameter: paramName,
+              value: p.value,
+              default: p.default,
+              unit: p.unit || "",
+              description: p.description || "",
+              _search: `${catName} ${stratName} ${paramName} ${p.value} ${p.unit} ${p.description}`.toLowerCase()
+            });
+          }
+        }
+      }
+      return { strategyRows, paramRows };
+    }
+
+    function renderSummary(config, strategyRows, paramRows) {
+      const intervalCfg = config?.defaults?.time_interval || {};
+      const allowed = (intervalCfg.allowed || []).map(v => `<span class="badge badge-interval">${escapeHtml(v)}</span>`).join(" ");
+      const catCount = Object.keys(config?.categories || {}).length;
+
+      document.getElementById("configDesc").textContent = config?.description || "";
+      document.getElementById("summaryGrid").innerHTML = `
+        <div class="card">
+          <div class="card-label">기본 Time Interval</div>
+          <div class="card-value"><span class="badge badge-cat">${escapeHtml(intervalCfg.value ?? "1D")}</span></div>
+          <div class="card-sub" style="margin-top:8px;">허용: ${allowed}</div>
+        </div>
+        <div class="card">
+          <div class="card-label">카테고리 / 전략 수</div>
+          <div class="card-value">${catCount}개 카테고리 · ${strategyRows.length}개 전략</div>
+          <div class="card-sub">총 ${paramRows.length}개 설정 파라미터</div>
+        </div>
+        <div class="card">
+          <div class="card-label">전역 활성화 기본값</div>
+          <div class="card-value">${(config?.defaults?.enabled?.value ?? true) ? '<span class="badge badge-on">Enabled (true)</span>' : '<span class="badge badge-off">Disabled (false)</span>'}</div>
+          <div class="card-sub">하위 값이 null이면 상위 설정 상속</div>
+        </div>
+      `;
+
+      const select = document.getElementById("categoryFilter");
+      const currentVal = select.value;
+      select.innerHTML = `<option value="">전체 카테고리</option>` +
+        Object.keys(config?.categories || {}).map(c => `<option value="${escapeHtml(c)}">${escapeHtml(c)}</option>`).join("");
+      select.value = currentVal;
+
+      const stratTab = document.querySelector('[data-tab="strategies"]');
+      stratTab.textContent = `전략별 보기 (${strategyRows.length})`;
+    }
+
+    function buildTables(config) {
+      const { strategyRows, paramRows } = normalizeData(config);
+      renderSummary(config, strategyRows, paramRows);
+      document.getElementById("rawJsonView").textContent = JSON.stringify(config, null, 2);
+
+      if (strategiesTable) strategiesTable.destroy();
+      if (parametersTable) parametersTable.destroy();
+
+      const useGrouping = document.getElementById("groupToggle").checked;
+
+      strategiesTable = new Tabulator("#strategiesTable", {
+        data: strategyRows,
+        layout: "fitColumns",
+        responsiveLayout: false,
+        groupBy: useGrouping ? "category" : false,
+        groupHeader: (value, count) => `${value} <span style="font-weight:400; color:#475569;">(${count}개 전략)</span>`,
+        columns: [
+          {
+            title: "전략명",
+            field: "name",
+            width: 175,
+            formatter: (cell) => {
+              const row = cell.getRow().getData();
+              const statusBadge = row.enabled
+                ? `<span class="badge badge-on">ON</span>`
+                : `<span class="badge badge-off">OFF</span>`;
+              return `
+                <div class="mono" style="font-weight:700; font-size:13px; margin-bottom:6px;">${escapeHtml(row.name)}</div>
+                <div><span class="badge badge-cat">${escapeHtml(row.category)}</span> ${statusBadge}</div>
+              `;
+            }
+          },
+          {
+            title: "주기",
+            field: "time_interval",
+            width: 95,
+            hozAlign: "center",
+            formatter: (cell) => {
+              const row = cell.getRow().getData();
+              return `
+                <span class="badge badge-interval">${escapeHtml(row.time_interval)}</span>
+                <span class="inherited-note">${row.interval_source === "default" ? "기본 상속" : row.interval_source}</span>
+              `;
+            }
+          },
+          {
+            title: "설명",
+            field: "description",
+            widthGrow: 1.1
+          },
+          {
+            title: "파라미터 (기본값)",
+            field: "parameters",
+            widthGrow: 1.6,
+            headerSort: false,
+            formatter: (cell) => {
+              const params = cell.getValue() || {};
+              return `<div class="param-list">` + Object.entries(params).map(([k, p]) => `
+                <div class="param-item">
+                  <div><span class="param-key">${escapeHtml(k)}</span> = <span class="param-val">${escapeHtml(p.value)}</span> <span class="mono" style="color:#64748b;">(${escapeHtml(p.unit || "-")})</span></div>
+                  <div class="param-desc">${escapeHtml(p.description || "")}</div>
+                </div>
+              `).join("") + `</div>`;
+            }
+          },
+          {
+            title: "매수 조건 및 강도",
+            field: "buy",
+            widthGrow: 1.4,
+            headerSort: false,
+            formatter: (cell) => {
+              const b = cell.getValue() || {};
+              return `
+                <div class="rule-box rule-buy">
+                  <div class="rule-cond">${escapeHtml(b.condition || "")}</div>
+                  <div>${escapeHtml(b.description || "")}</div>
+                  <div class="rule-strength">강도: ${escapeHtml(b.strength_formula || "")}</div>
+                  <div style="font-size:11.5px; margin-top:2px; opacity:0.85;">${escapeHtml(b.strength_description || "")}</div>
+                </div>
+              `;
+            }
+          },
+          {
+            title: "매도 조건 및 강도",
+            field: "sell",
+            widthGrow: 1.4,
+            headerSort: false,
+            formatter: (cell) => {
+              const s = cell.getValue() || {};
+              return `
+                <div class="rule-box rule-sell">
+                  <div class="rule-cond">${escapeHtml(s.condition || "")}</div>
+                  <div>${escapeHtml(s.description || "")}</div>
+                  <div class="rule-strength">강도: ${escapeHtml(s.strength_formula || "")}</div>
+                  <div style="font-size:11.5px; margin-top:2px; opacity:0.85;">${escapeHtml(s.strength_description || "")}</div>
+                </div>
+              `;
+            }
+          }
+        ]
+      });
+
+      parametersTable = new Tabulator("#parametersTable", {
+        data: paramRows,
+        layout: "fitColumns",
+        groupBy: useGrouping ? "strategy" : false,
+        groupHeader: (value, count) => `${value} <span style="font-weight:400; color:#475569;">(${count}개 파라미터)</span>`,
+        columns: [
+          { title: "카테고리", field: "category", width: 140, formatter: c => `<span class="badge badge-cat">${escapeHtml(c.getValue())}</span>` },
+          { title: "전략명", field: "strategy", width: 180, formatter: c => `<span class="mono" style="font-weight:700;">${escapeHtml(c.getValue())}</span>` },
+          { title: "파라미터", field: "parameter", width: 180, formatter: c => `<span class="mono">${escapeHtml(c.getValue())}</span>` },
+          { title: "현재값", field: "value", width: 95, hozAlign: "right", formatter: c => `<span class="mono" style="color:var(--accent); font-weight:700;">${escapeHtml(c.getValue())}</span>` },
+          { title: "기본값", field: "default", width: 95, hozAlign: "right", formatter: c => `<span class="mono">${escapeHtml(c.getValue())}</span>` },
+          { title: "단위", field: "unit", width: 95, hozAlign: "center", formatter: c => `<span class="mono">${escapeHtml(c.getValue())}</span>` },
+          { title: "설명", field: "description", widthGrow: 2 }
+        ]
+      });
+
+      applyFilters();
+    }
+
+    function applyFilters() {
+      const cat = document.getElementById("categoryFilter").value;
+      const q = document.getElementById("searchInput").value.trim().toLowerCase();
+
+      const filterFn = (data) => {
+        if (cat && data.category !== cat) return false;
+        if (q && !data._search.includes(q)) return false;
+        return true;
+      };
+
+      if (strategiesTable) strategiesTable.setFilter(filterFn);
+      if (parametersTable) parametersTable.setFilter(filterFn);
+    }
+
+    function toggleGrouping() {
+      const checked = document.getElementById("groupToggle").checked;
+      if (strategiesTable) strategiesTable.setGroupBy(checked ? "category" : false);
+      if (parametersTable) parametersTable.setGroupBy(checked ? "strategy" : false);
+    }
+
+    function switchTab(tab) {
+      activeTab = tab;
+      document.querySelectorAll(".tab-btn").forEach(btn => {
+        btn.classList.toggle("active", btn.dataset.tab === tab);
+      });
+
+      document.getElementById("strategiesTable").classList.toggle("hidden", tab !== "strategies");
+      document.getElementById("parametersTable").classList.toggle("hidden", tab !== "parameters");
+      const rawEl = document.getElementById("rawJsonView");
+      rawEl.style.display = tab === "json" ? "block" : "none";
+      document.getElementById("filterControls").classList.toggle("hidden", tab === "json");
+
+      if (tab === "strategies" && strategiesTable) strategiesTable.redraw(true);
+      if (tab === "parameters" && parametersTable) parametersTable.redraw(true);
+    }
+
+    function resetEmbedded() {
+      currentConfig = structuredClone(EMBEDDED_CONFIG);
+      buildTables(currentConfig);
+    }
+
+    document.getElementById("fileInput").addEventListener("change", (e) => {
+      const file = e.target.files?.[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = (ev) => {
+        try {
+          const parsed = JSON.parse(ev.target.result);
+          currentConfig = parsed;
+          buildTables(currentConfig);
+        } catch (err) {
+          alert("JSON 파싱 오류: " + err.message);
+        }
+      };
+      reader.readAsText(file, "utf-8");
+      e.target.value = "";
+    });
+
+    buildTables(currentConfig);
+  </script>
+</body>
+</html>
